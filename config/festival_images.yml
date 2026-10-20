@@ -14,7 +14,9 @@ festivals:
   Ugadi: "https://images.pexels.com/photos/3650438/pexels-photo-3650438.jpeg?auto=compress&cs=tinysrgb&w=800"
   Vaisakhi: "https://images.pexels.com/photos/326333/pexels-photo-326333.jpeg?auto=compress&cs=tinysrgb&w=800"
   Onam: "https://images.pexels.com/photos/6157052/pexels-photo-6157052.jpeg?auto=compress&cs=tinysrgb&w=800"
-  Dussehra: "https://images.pexels.com/photos/2294341/pexels-photo-2294341.jpeg?auto=compress&cs=tinysrgb&w=800"
+  # FIX 2026-10-21: was pexels 2294341 (bottles — ritual-wrong) → /images/festivals/rama_ravana_vijay.jpg
+  # (Wikimedia Commons "Vishnu as Rama with Lakshmana killing Ravana", Guler c.1800, public domain — Rama shooting Ravana, Vijayadashami ritual-correct)
+  Dussehra: "/images/festivals/rama_ravana_vijay.jpg"
   Shivratri: "https://images.pexels.com/photos/1258865/pexels-photo-1258865.jpeg?auto=compress&cs=tinysrgb&w=800"
   Rama Navami: "https://images.pexels.com/photos/289587/pexels-photo-289587.jpeg?auto=compress&cs=tinysrgb&w=800"
   # FIX 2026-09-02: was 236149 (child with microphone) → 1448136 Stonehenge → 38731156 Krishna flute statue (ritual-correct: bansuri + peacock).

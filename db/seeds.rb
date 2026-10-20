@@ -297,7 +297,7 @@ products = [
     description: "Vijayadashami — shami leaves, vermillion, Ravana effigy, weapon puja. Ashwin Shukla Dashami.",
     price: 189900,
     category: "Dussehra",
-    images: [ "https://images.pexels.com/photos/2294341/pexels-photo-2294341.jpeg?auto=compress&cs=tinysrgb&w=800" ],
+    images: [ "/images/festivals/rama_ravana_vijay.jpg" ],
     in_stock: true,
     featured: false,
     tags: [ "dussehra", "vijayadashami", "dasara", "mysore" ],
