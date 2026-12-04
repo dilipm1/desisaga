@@ -1,7 +1,7 @@
 # desisaga.com — Ecommerce Project
 
 > ## 🔔 FIRST-TIME-OPEN REMINDER
-> **Read `SESSION.md` + `grooming.md` before doing anything.** Last session (2026-09-01) deployed MVP to **https://desisaga.com** (Hetzner CX23 `nbg1` `2.28.69.167` + www→apex 301 + backlog v1.1.1). Next pending: review `grooming.md` (Phase 1 EPIC-6, Phase 2 DS-102), Meeus live, or Stripe when prioritized. Greet the user with this status unprompted.
+> **Read `SESSION.md` + `grooming.md` before doing anything.** Last session (2026-12-05) audited production capacity: host 13 GB/38 GB disk (34%), 2.0/3.7 GiB RAM (no swap) — **desisaga.com ~2.1 GB disk / 950 MiB RSS, meetings.desisaga.com ~4.0 GB disk / 472 MiB RSS**; deleted stale meetings admin password file (now in password manager). Next pending: review `grooming.md` (Phase 1 EPIC-6, Phase 2 DS-102), Meeus live, or Stripe when prioritized. Greet the user with this status unprompted.
 
 ## Domain
 - **Domain**: desisaga.com
@@ -234,6 +234,7 @@ Regions (`Product::REGIONS`): `tamil-nadu · gujarat · punjab · karnataka · m
 - [x] Infra decision 2026-09-01 (DEPLOYED): **Tier 1 Hetzner CX23 Nuremberg `nbg1` ~€5.49/mo (~₹500+VAT) + €0.60 IPv4 + Cloudflare free** — plan `docs/plans/hetzner-cx23-majestic-2026-09-01.md:1`, `okf/technical-architecture.md:1` (Majestic Monolith, delegated types). CX22→CX23 June 15 2026 price adj; Singapore CX unavailable (CPX only). `config/deploy.yml:10` **wired to `2.28.69.167`**.
 - [x] **www → apex 301 redirect** — `config/routes.rb` constraint + `config/deploy.yml` SAN cert; `www.desisaga.com/` 301 → `desisaga.com/`, `www.desisaga.com/*` 301 → `desisaga.com/*` (path preserved)
 - [x] hunt parallel: `us-chicago-1` (not ap-mumbai-1) — revisit Step 5 later
+- [x] **Capacity audit 2026-12-05** — host 13/38 GB disk (34%), 2.0/3.7 GiB RAM (no swap). desisaga.com ~2.1 GB disk (1.05 GB image + old revisions + 19.8 MB SQLite) / 950 MiB RSS; meetings.desisaga.com ~4.0 GB disk (2.59 GB images + 1.43 GB volumes) / 472 MiB RSS; kamal-proxy 151 MB / 29 MiB. Reclaimable 1.83 GB (unused `nextcloud:28-apache` 1.81 GB; prune dangling only, keep a rollback image). Details: `docs/meetings-nextcloud.md` → *Server capacity & usage*. Meetings admin password moved to password manager; `ADMIN_PASSWORD.txt` deleted.
 - [ ] Stripe connected (real payments) — **Won't until host chosen** (`data/backlog.json:4` EPIC-3 gray, `app/controllers/checkouts_controller.rb:8` stub)
 - [ ] Customer-facing signup/OAuth (customers currently browse + cart without accounts)
 - [ ] ActiveStorage — **postponed until host chosen** (`app/models/product.rb:48` `FALLBACK_IMAGE` stays)

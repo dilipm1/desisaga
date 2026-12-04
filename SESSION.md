@@ -1,3 +1,41 @@
+# Session — 2026-12-05: Production capacity audit + meetings credential hygiene
+
+## ⚡ LATEST (2026-12-05)
+
+**Server:** `ubuntu-4gb-nbg1-2` (Hetzner CX23 `nbg1`, `2.28.69.167`) — uptime 94 days,
+both hostnames served by one `kamal-proxy`.
+
+### Capacity measured (`df -h`, `free -h`, `docker system df -v`, `docker stats`, `du`)
+
+| | desisaga.com (Rails 8.1) | meetings.desisaga.com (Nextcloud 35 + Talk) | Shared |
+|---|---|---|---|
+| Image | 1.05 GB (227.8 MB unique) + ~1.05 GB old revisions | 2.59 GB (nextcloud 2.13 GB + mariadb 459 MB) + 1.81 GB stale `nextcloud:28` | kamal-proxy 151 MB |
+| Data | 19.8 MB SQLite (`production` 9.2 MB, queue 244 KB + 5.1 MB WAL) | 1.43 GB (files 1.2 GB, MariaDB 243 MB) | proxy config 39 KB |
+| **Disk** | **~2.1 GB** | **~4.0 GB** | OS 1.9 GB `/usr` + 2.2 GB `/var/log` |
+| **RAM** | **949.6 MiB** (24.9%) | **471.5 MiB** (12.4%) | 29.25 MiB (0.8%) |
+
+- Host: 13 GB / 38 GB disk used (34%, 24 GB free); 2.0 GiB / 3.7 GiB RAM used (1.7 GiB
+  available, **no swap**). Disk is a non-issue; RAM is the binding constraint.
+- **Reclaimable 1.83 GB** (`docker system df`): unused `nextcloud:28-apache` + old
+  `desisaga` image revisions. Keep ≥1 prior revision for Kamal rollback.
+- `journald` uncapped at 2.0 GB — consider `SystemMaxUse=500M`.
+- Written up in `docs/meetings-nextcloud.md` → *Server capacity & usage* and
+  `okf/technical-architecture.md` §2.1.
+
+### Meetings credentials
+
+- Admin password for `meetings.desisaga.com` was **changed by the owner via the web
+  portal** (Settings → Personal → Security) and now lives in the **password manager**.
+- Deleted stale plaintext `/home/dilipm/nextcloud/ADMIN_PASSWORD.txt` (held the old
+  value); `docs/meetings-nextcloud.md` credentials table updated accordingly.
+- Recovery path if the vault entry is lost: `docker exec -u www-data nextcloud-app-1
+  php occ user:resetpassword admin`.
+
+**No code changes; no deploy.** Next up unchanged: grooming review (EPIC-6, DS-102),
+Meeus live calendars, Stripe when prioritized.
+
+---
+
 # Session — 2026-09-20: Ahoy Analytics + Blazer BI + Auth/Authz Consolidation DEPLOYED to Production
 
 ## ⚡ RESUME HERE — current state

@@ -3,7 +3,7 @@ title: Desi Saga — Technical Architecture (Basecamp-inspired)
 kind: okf/technical-architecture
 version: 1.1.0
 owner: Tech Lead
-last_updated: 2026-09-01
+last_updated: 2026-12-05
 status: active
 tags: [architecture, basecamp, delegated-types, solid-stack, rails8]
 ---
@@ -66,6 +66,14 @@ desisaga.com → Puma (Hotwire Importmap + Tailwind v4)
   ├── data/festivals_generated_2026_2030.json (Lahiri table, 14 bases)
   └── lib/panchang_calculator.rb + lib/festivals.rb (Option B)
 ```
+
+**Host capacity — measured 2026-12-05** on `ubuntu-4gb-nbg1-2` (Hetzner CX23 nbg1,
+38 GB disk / 3.7 GiB RAM, no swap): 13 GB used (34%), **~2.1 GB for this Rails app**
+(1.05 GB image + ~1.05 GB rollback revisions + 19.8 MB SQLite), 949.6 MiB RSS;
+**meetings.desisaga.com** (Nextcloud 35 + Talk + MariaDB) uses **~4.0 GB disk**
+(2.59 GB images + 1.43 GB volumes) and 471.5 MiB RSS. Host-wide: 2.0 GiB RAM used
+(54%), 1.7 GiB available — RAM is the binding constraint, not disk (24 GB free).
+Details and reclaim steps: `docs/meetings-nextcloud.md` → *Server capacity & usage*.
 
 Problems vs Basecamp purity:
 - No `Recordings` abstraction — `Product` is bespoke, can't add `Article`, `Review`, `QnA` without new tables/controllers. No tree, no immutable versioning.
