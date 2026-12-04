@@ -22,6 +22,20 @@ both hostnames served by one `kamal-proxy`.
 - Written up in `docs/meetings-nextcloud.md` → *Server capacity & usage* and
   `okf/technical-architecture.md` §2.1.
 
+### ⏳ Parked for the next production deploy (do these first)
+
+| # | Action | Frees | Risk |
+|---|---|---|---|
+| 1 | `docker rmi nextcloud:28-apache alpine:latest` | ~1.83 GB | none — 0 containers, volumes untouched |
+| 2 | `SystemMaxUse=500M` in `/etc/systemd/journald.conf` + restart `systemd-journald` | ~1.5 GB | none |
+| 3 | *(optional)* trim `desisaga` images except current + previous (5 exited containers, `retain_containers: 5`) | ~828 MB | loses old rollback targets |
+
+**Never** `docker system prune --volumes` — deletes `desisaga_storage` (SQLite app DB)
+and `nextcloud_nextcloud_data` (1.2 GB of files).
+
+Automation `aut_2429446bb001pSeJ4mbKUW3kFc` reminds weekly (Mon 10:00 IST) — delete it
+once steps 1–2 are done.
+
 ### Meetings credentials
 
 - Admin password for `meetings.desisaga.com` was **changed by the owner via the web

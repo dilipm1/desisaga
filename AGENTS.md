@@ -261,6 +261,7 @@ Regions (`Product::REGIONS`): `tamil-nadu · gujarat · punjab · karnataka · m
 - **Panchang**: Replace table with live Meeus solar/lunar calc when `lib/panchang_calculator.rb` stubs are filled.
 
 ## Next Steps (when resuming)
+0. **BEFORE ANY PRODUCTION DEPLOY — reclaim prod disk** (parked 2026-12-05): `docker rmi nextcloud:28-apache alpine:latest` (~1.83 GB, 0 containers) + cap journald `SystemMaxUse=500M` (~1.5 GB, currently uncapped at 2.0 GB). Optional: trim old `desisaga` images except current + previous (~828 MB). **Never** `docker system prune --volumes` (would delete the SQLite app DB + Nextcloud files). Weekly reminder automation `aut_2429446bb001pSeJ4mbKUW3kFc`; delete it once done. See `docs/meetings-nextcloud.md` → *Server capacity & usage*.
 1. **Grooming review** — read `grooming.md:1` (EPIC-6 DS-601→604 first, then DS-102 price slider); confirm priority before coding.
 2. **Live Meeus calc** — fill `PanchangCalculator#solar_longitude` / `tithi_at_sunrise` stubs (Meeus Ch.25/47 + Lahiri) and cross-check against `data/festivals_generated_2026_2030.json` in tests.
 3. **Oracle Always Free ARM hunt**: hunt still live (Round 6+, 600+ denials) — run is systemd `desisaga-hunt`; parallel to Hetzner.
