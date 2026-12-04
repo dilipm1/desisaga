@@ -1,6 +1,12 @@
-# Session — 2026-12-05: Production capacity audit + meetings credential hygiene
+# Session — 2026-12-05: Production capacity + performance audit, meetings credential hygiene
 
 ## ⚡ LATEST (2026-12-05)
+
+**Performance:** "server feels slow" investigated and closed — the server is **not**
+slow (app 4–20 ms, load 0.05, 0% iowait, 1.7 GiB RAM free). The cost is **164 ms RTT**
+to Nuremberg with **no CDN**, plus four secondary defects. Full write-up:
+`docs/performance-audit-2026-12-05.md` (Cloudflare, asset compression, fail2ban/journald,
+Nextcloud weight, Meta crawl trap). Parked as pre-deploy items B1–B5 below.
 
 **Server:** `ubuntu-4gb-nbg1-2` (Hetzner CX23 `nbg1`, `2.28.69.167`) — uptime 94 days,
 both hostnames served by one `kamal-proxy`.
@@ -24,17 +30,45 @@ both hostnames served by one `kamal-proxy`.
 
 ### ⏳ Parked for the next production deploy (do these first)
 
+**A. Disk reclaim**
+
 | # | Action | Frees | Risk |
 |---|---|---|---|
-| 1 | `docker rmi nextcloud:28-apache alpine:latest` | ~1.83 GB | none — 0 containers, volumes untouched |
-| 2 | `SystemMaxUse=500M` in `/etc/systemd/journald.conf` + restart `systemd-journald` | ~1.5 GB | none |
-| 3 | *(optional)* trim `desisaga` images except current + previous (5 exited containers, `retain_containers: 5`) | ~828 MB | loses old rollback targets |
+| A1 | `docker rmi nextcloud:28-apache alpine:latest` | ~1.83 GB | none — 0 containers, volumes untouched |
+| A2 | `SystemMaxUse=500M` in `/etc/systemd/journald.conf` + restart `systemd-journald` | ~1.5 GB | none |
+| A3 | *(optional)* trim `desisaga` images except current + previous (5 exited containers, `retain_containers: 5`) | ~828 MB | loses old rollback targets |
+
+**B. Performance fixes found 2026-12-05** (`docs/performance-audit-2026-12-05.md`)
+
+| # | Action | Why | Deploy? |
+|---|---|---|---|
+| B1 | **Cloudflare in front** — Namecheap NS → Cloudflare, proxy A record, SSL **Full (strict)** | 164 ms RTT → ~25 ms for Indian users; biggest single win | no |
+| B2 | **Precompress assets** (`gzip -9 -k` over `public/assets` in Dockerfile, or `Rack::Deflater`) | Turbo 105 KB + stimulus 46 KB + CSS 54 KB ship raw; no `.gz` in `public/assets` | yes |
+| B3 | **fail2ban** `sshd` jail + journald cap (see A2) | 337 auth attempts/hour, 760 IPs/7d, 2 GB journal | no |
+| B4 | **Nextcloud weight** — accept, or CDN covers it (B1) | `core-common.js` 5.75 MB raw / 1.2 MB gzip, 19 blocking requests | no |
+| B5 | **robots.txt + canonical** for filtered `/products?…` URLs | Meta crawler = 76% of traffic via `®ion=` crawl trap | yes |
 
 **Never** `docker system prune --volumes` — deletes `desisaga_storage` (SQLite app DB)
 and `nextcloud_nextcloud_data` (1.2 GB of files).
 
-Automation `aut_2429446bb001pSeJ4mbKUW3kFc` reminds weekly (Mon 10:00 IST) — delete it
-once steps 1–2 are done.
+Automation `aut_242b9b19d001I8c3Fq1XlZ5lbR` ("Pre-deploy gate: disk reclaim + perf
+fixes (B1-B5)") reminds weekly (Mon 10:00 IST) — delete it once the pre-deploy items
+are done.
+
+### ▶️ Open: Nextcloud guest creation is broken (2026-12-05)
+
+Adding a guest and assigning groups hangs. Server logs prove the create request
+(`PUT /ocs/v2.php/apps/guests/api/v1/users`) **never reaches the server** — the dialog
+loads groups + languages (200) then the tab goes silent. Browser-side render hang in
+`guests` 4.10.1 on NC 35; needs a DevTools console capture to confirm.
+
+Blockers found alongside:
+- **No mail transport**: `mail_smtpmode` unset, `sendmail` and `msmtp` absent → invites
+  can never be delivered.
+- **Cron partial failure**: `SQLSTATE[23000] 1062 Duplicate entry
+  'OCA\Talk\BackgroundJob\RetryNotificationsJob'` on every run (NC 35 job registry race).
+- Workaround: `occ guests:add admin <email> --generate-password --display-name="Name"`
+  then assign groups from Settings → Users (the CLI has no `--group` flag).
 
 ### Meetings credentials
 

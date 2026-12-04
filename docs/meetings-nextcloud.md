@@ -79,6 +79,11 @@ rest explicitly (`docker rmi ghcr.io/dilipm1/desisaga:<old-sha>`). Plain
 **Watch item:** `journald` has no `SystemMaxUse` cap and is already at 2.0 GB.
 Setting `SystemMaxUse=500M` in `/etc/systemd/journald.conf` bounds it.
 
+**Page speed:** `meetings.desisaga.com` renders in 58–66 ms server-side, but `/login`
+loads 19 blocking assets and `core-common.js` is 5.75 MB raw / **1.2 MB gzipped**
+(~1.45 s on a 164 ms link). Stock Nextcloud 35 behaviour — see
+`docs/performance-audit-2026-12-05.md` (Finding 3). A CDN fixes it for both hostnames.
+
 ## Credentials
 
 | Item | Where |

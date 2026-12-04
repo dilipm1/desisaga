@@ -75,6 +75,12 @@ desisaga.com → Puma (Hotwire Importmap + Tailwind v4)
 (54%), 1.7 GiB available — RAM is the binding constraint, not disk (24 GB free).
 Details and reclaim steps: `docs/meetings-nextcloud.md` → *Server capacity & usage*.
 
+**Perceived latency — measured 2026-12-05:** the app is fast (server TTFB 22–32 ms,
+`Completed 200 OK in 4–17 ms`), but clients sit **164 ms** RTT from Nuremberg with no
+CDN, so first byte arrives at ~490 ms (TCP + TLS + request) and a full page at ~0.8 s.
+Assets also ship uncompressed (Turbo 105 KB + stimulus 46 KB + CSS 54 KB, no `.gz`).
+Fixes and the rest of the audit: `docs/performance-audit-2026-12-05.md`.
+
 Problems vs Basecamp purity:
 - No `Recordings` abstraction — `Product` is bespoke, can't add `Article`, `Review`, `QnA` without new tables/controllers. No tree, no immutable versioning.
 - No `Bucket` — access is `User#admin?` globally, not per-project/bucket. Cart is cookie, not DB.

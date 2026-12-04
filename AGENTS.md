@@ -1,12 +1,12 @@
 # desisaga.com — Ecommerce Project
 
 > ## 🔔 FIRST-TIME-OPEN REMINDER
-> **Read `SESSION.md` + `grooming.md` before doing anything.** Last session (2026-12-05) audited production capacity: host 13 GB/38 GB disk (34%), 2.0/3.7 GiB RAM (no swap) — **desisaga.com ~2.1 GB disk / 950 MiB RSS, meetings.desisaga.com ~4.0 GB disk / 472 MiB RSS**; deleted stale meetings admin password file (now in password manager). Next pending: review `grooming.md` (Phase 1 EPIC-6, Phase 2 DS-102), Meeus live, or Stripe when prioritized. Greet the user with this status unprompted.
+> **Read `SESSION.md` + `grooming.md` before doing anything.** Last session (2026-12-05) audited production capacity + performance: host 13 GB/38 GB disk (34%), 2.0/3.7 GiB RAM (no swap) — **desisaga.com ~2.1 GB disk / 950 MiB RSS, meetings.desisaga.com ~4.0 GB disk / 472 MiB RSS**; server is *fast* (app 4–20 ms) but Indian clients sit **164 ms RTT** with no CDN. **Before any production deploy, clear the gate in "Next Steps" item 0** (disk reclaim + B1–B5 perf fixes; weekly reminder automation is armed). Next pending: review `grooming.md` (Phase 1 EPIC-6, Phase 2 DS-102), Meeus live, or Stripe when prioritized. Greet the user with this status unprompted.
 
 ## Domain
 - **Domain**: desisaga.com
 - **Registrar**: Namecheap
-- **Status**: Registered, DNS needs configuration
+- **Status**: Registered; DNS served by Namecheap (direct A → `2.28.69.167`). **No CDN/proxy yet** — enabling Cloudflare is pre-deploy gate item B1.
 
 ## Concept
 **Desi Saga** — Indian Hindu festival & ritual gift hampers. Pre-curated packages for celebrations and religious ceremonies.
@@ -235,6 +235,7 @@ Regions (`Product::REGIONS`): `tamil-nadu · gujarat · punjab · karnataka · m
 - [x] **www → apex 301 redirect** — `config/routes.rb` constraint + `config/deploy.yml` SAN cert; `www.desisaga.com/` 301 → `desisaga.com/`, `www.desisaga.com/*` 301 → `desisaga.com/*` (path preserved)
 - [x] hunt parallel: `us-chicago-1` (not ap-mumbai-1) — revisit Step 5 later
 - [x] **Capacity audit 2026-12-05** — host 13/38 GB disk (34%), 2.0/3.7 GiB RAM (no swap). desisaga.com ~2.1 GB disk (1.05 GB image + old revisions + 19.8 MB SQLite) / 950 MiB RSS; meetings.desisaga.com ~4.0 GB disk (2.59 GB images + 1.43 GB volumes) / 472 MiB RSS; kamal-proxy 151 MB / 29 MiB. Reclaimable 1.83 GB (unused `nextcloud:28-apache` 1.81 GB; prune dangling only, keep a rollback image). Details: `docs/meetings-nextcloud.md` → *Server capacity & usage*. Meetings admin password moved to password manager; `ADMIN_PASSWORD.txt` deleted.
+- [x] **Performance audit 2026-12-05** — "server slow" ruled out: app 4–20 ms, load 0.05, 0% iowait. Real cause is **164 ms RTT to Nuremberg with no CDN**, plus 4 defects: assets uncompressed (204 KB vs ~60 KB), SSH brute force 337/hr + journald uncapped 2.0 GB, Nextcloud `core-common.js` 1.2 MB gzipped / 19 blocking requests, and a Meta crawl trap (`®ion=`) at 76% of traffic. Write-up `docs/performance-audit-2026-12-05.md`; pre-deploy gate items B1–B5 in *Next Steps*. Open separately: Nextcloud guest creation hangs browser-side (`guests` 4.10.1 on NC 35), no mail transport, cron duplicate-key crash.
 - [ ] Stripe connected (real payments) — **Won't until host chosen** (`data/backlog.json:4` EPIC-3 gray, `app/controllers/checkouts_controller.rb:8` stub)
 - [ ] Customer-facing signup/OAuth (customers currently browse + cart without accounts)
 - [ ] ActiveStorage — **postponed until host chosen** (`app/models/product.rb:48` `FALLBACK_IMAGE` stays)
@@ -261,7 +262,14 @@ Regions (`Product::REGIONS`): `tamil-nadu · gujarat · punjab · karnataka · m
 - **Panchang**: Replace table with live Meeus solar/lunar calc when `lib/panchang_calculator.rb` stubs are filled.
 
 ## Next Steps (when resuming)
-0. **BEFORE ANY PRODUCTION DEPLOY — reclaim prod disk** (parked 2026-12-05): `docker rmi nextcloud:28-apache alpine:latest` (~1.83 GB, 0 containers) + cap journald `SystemMaxUse=500M` (~1.5 GB, currently uncapped at 2.0 GB). Optional: trim old `desisaga` images except current + previous (~828 MB). **Never** `docker system prune --volumes` (would delete the SQLite app DB + Nextcloud files). Weekly reminder automation `aut_2429446bb001pSeJ4mbKUW3kFc`; delete it once done. See `docs/meetings-nextcloud.md` → *Server capacity & usage*.
+0. **BEFORE ANY PRODUCTION DEPLOY — gate checks** (parked 2026-12-05, full detail in `docs/performance-audit-2026-12-05.md`):
+   - **Disk:** `docker rmi nextcloud:28-apache alpine:latest` (~1.83 GB, 0 containers) + cap journald `SystemMaxUse=500M` (~1.5 GB, currently uncapped at 2.0 GB). Optional: trim old `desisaga` images except current + previous (~828 MB). **Never** `docker system prune --volumes` (would delete the SQLite app DB + Nextcloud files).
+   - **B1 Cloudflare in front** — Namecheap NS → Cloudflare, proxy A record, SSL Full (strict). RTT 164 ms → ~25 ms for Indian users. Biggest single win; no deploy needed.
+   - **B2 Precompress assets** — Turbo 105 KB + stimulus 46 KB + CSS 54 KB ship raw (no `.gz` in `public/assets`). `gzip -9 -k` in the Dockerfile, or `Rack::Deflater`. Ships with the deploy.
+   - **B3 fail2ban** `sshd` jail — 337 auth attempts/hour, 760 IPs/7d.
+   - **B4 Nextcloud weight** — `core-common.js` 5.75 MB raw / 1.2 MB gzip, 19 blocking requests. Accept, or let Cloudflare (B1) absorb it.
+   - **B5 robots.txt + canonical** for filtered `/products?…` URLs — Meta crawler is ~76% of traffic via a `®ion=` crawl trap.
+   - Weekly reminder automation `aut_242b9b19d001I8c3Fq1XlZ5lbR` ("Pre-deploy gate: disk reclaim + perf fixes (B1-B5)", Mon 10:00 IST); delete it once done.
 1. **Grooming review** — read `grooming.md:1` (EPIC-6 DS-601→604 first, then DS-102 price slider); confirm priority before coding.
 2. **Live Meeus calc** — fill `PanchangCalculator#solar_longitude` / `tithi_at_sunrise` stubs (Meeus Ch.25/47 + Lahiri) and cross-check against `data/festivals_generated_2026_2030.json` in tests.
 3. **Oracle Always Free ARM hunt**: hunt still live (Round 6+, 600+ denials) — run is systemd `desisaga-hunt`; parallel to Hetzner.
