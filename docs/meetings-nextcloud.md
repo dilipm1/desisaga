@@ -45,7 +45,7 @@ ubuntu-4gb-nbg1-2  (Hetzner CX23 nbg1 · 38 GB disk · 3.7 GiB RAM · no swap)
     │   ├── 2. meetings.desisaga.com  (Nextcloud 35 + Talk)
     │   │   ├── Image  nextcloud:35-apache                2.13 GB
     │   │   ├── Image  mariadb:10.11                      459 MB
-    │   │   ├── Image  nextcloud:28-apache (UNUSED, stale) 1.81 GB  ← reclaimable
+    │   │   ├── Image  alpine:latest (13 MB, unused, kept on purpose)
     │   │   ├── Volume nextcloud_nextcloud_data            1.2 GB
     │   │   ├── Volume nextcloud_db_data                   243 MB
     │   │   └── RAM 471.5 MiB (nextcloud-app 299.2 + nextcloud-db 172.3) = 12.4% of host
@@ -59,7 +59,7 @@ ubuntu-4gb-nbg1-2  (Hetzner CX23 nbg1 · 38 GB disk · 3.7 GiB RAM · no swap)
 
 | Metric | desisaga.com | meetings.desisaga.com | Shared (proxy/OS) |
 |---|---|---|---|
-| Disk — images | ~1.05 GB (227.8 MB unique) + ~1.05 GB old revisions | 2.59 GB in use (+1.81 GB stale) | 151 MB |
+| Disk — images | ~1.05 GB (227.8 MB unique) + ~1.05 GB old revisions | 2.59 GB in use (stale 1.81 GB deleted 2026-12-05) | 151 MB |
 | Disk — data | 19.8 MB (SQLite) | 1.43 GB (files 1.2 GB + MariaDB 243 MB) | 39.4 KB |
 | **Disk — total** | **~2.1 GB** | **~4.0 GB** | **~4.4 GB** (OS, logs, proxy) |
 | **RAM (RSS)** | 949.6 MiB (24.9%) | 471.5 MiB (12.4%) | 29.25 MiB (0.8%) |
@@ -67,13 +67,17 @@ ubuntu-4gb-nbg1-2  (Hetzner CX23 nbg1 · 38 GB disk · 3.7 GiB RAM · no swap)
 **Reading:** the meetings stack is the heavier of the two — ~4.0 GB of its own disk
 (Nextcloud's image dominates) versus ~2.1 GB for the Rails shop. RAM is the tighter
 resource: 2.0 GiB used of 3.7 GiB (54%), 1.7 GiB available, **no swap file**. Rails
-holds ~0.95 GiB RSS; Nextcloud + MariaDB ~0.47 GiB. Disk is not a concern (24 GB free).
+holds ~0.95 GiB RSS; Nextcloud + MariaDB ~0.47 GiB. Disk is not a concern (26 GB free).
 
-**Cheap reclaim (1.83 GB, no downtime):** the unused `nextcloud:28-apache` image alone
-is 1.81 GB — `docker rmi nextcloud:28-apache` is the safe win. Older `desisaga`
-revisions are Kamal rollback targets, so keep at least the previous one and drop the
-rest explicitly (`docker rmi ghcr.io/dilipm1/desisaga:<old-sha>`). Plain
-`docker image prune` (dangling only) will not remove these tagged images;
+**Reclaim done 2026-12-05 (1.81 GB, no downtime):** the unused `nextcloud:28-apache`
+image was deleted — `docker system df` went 1.826 GB → 13 MB reclaimable, host disk
+13 GB/34% → **11 GB/30% (26 GB free)**. `nextcloud:28-apache` was the pre-NC-35
+leftover; the running container uses `nextcloud:35-apache` (different image ID), so
+`meetings.desisaga.com` was untouched — verified `status.php` 200 and `occ status`
+clean immediately after. `alpine:latest` (13 MB) was kept deliberately, no harm.
+Older `desisaga` revisions are Kamal rollback targets, so keep at least the previous
+one and drop the rest explicitly (`docker rmi ghcr.io/dilipm1/desisaga:<old-sha>`).
+Plain `docker image prune` (dangling only) will not remove these tagged images;
 `docker image prune -a` would remove every unused one, rollback shelf included.
 
 **Watch item:** `journald` has no `SystemMaxUse` cap and is already at 2.0 GB.
@@ -151,8 +155,20 @@ occ config:system:get trusted_domains
 4. Email that link to the invitees. They enter a display name and join — no account needed.
 5. Start the call from the room.
 
-The `guests` app (4.10.1) is enabled, so email invitations can be enabled later
-once SMTP is configured.
+The `guests` app (4.10.1) is enabled, but **its "add guest" dialog currently hangs the
+tab** — an upstream Vue watcher loop in its group picker, triggered by clearing the
+group dropdown (confirmed by local repro; 4.10.1 is the latest release). Until it is
+patched, use the public-link flow above, or create the guest from the CLI:
+
+```bash
+occ guests:add admin <email> --generate-password --display-name="Name"
+occ group:adduser admin <email>
+```
+
+Invitations additionally need a mail relay: **Hetzner blocks outbound 25 and 465**, so
+configure SMTP on **587 + STARTTLS** (`mail_smtpport=587`, `mail_smtpsecure=tls`,
+`mail_smtpauth=1`) with an external provider. Without it the invite email never sends
+(creation still succeeds — the mailer error is caught and logged).
 
 ## Upgrades
 

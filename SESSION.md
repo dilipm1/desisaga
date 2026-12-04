@@ -6,7 +6,7 @@
 slow (app 4–20 ms, load 0.05, 0% iowait, 1.7 GiB RAM free). The cost is **164 ms RTT**
 to Nuremberg with **no CDN**, plus four secondary defects. Full write-up:
 `docs/performance-audit-2026-12-05.md` (Cloudflare, asset compression, fail2ban/journald,
-Nextcloud weight, Meta crawl trap). Parked as pre-deploy items B1–B5 below.
+Nextcloud weight, Meta crawl trap). Parked as pre-deploy items B1–B6 below.
 
 **Server:** `ubuntu-4gb-nbg1-2` (Hetzner CX23 `nbg1`, `2.28.69.167`) — uptime 94 days,
 both hostnames served by one `kamal-proxy`.
@@ -15,16 +15,19 @@ both hostnames served by one `kamal-proxy`.
 
 | | desisaga.com (Rails 8.1) | meetings.desisaga.com (Nextcloud 35 + Talk) | Shared |
 |---|---|---|---|
-| Image | 1.05 GB (227.8 MB unique) + ~1.05 GB old revisions | 2.59 GB (nextcloud 2.13 GB + mariadb 459 MB) + 1.81 GB stale `nextcloud:28` | kamal-proxy 151 MB |
+| Image | 1.05 GB (227.8 MB unique) + ~1.05 GB old revisions | 2.59 GB (nextcloud 2.13 GB + mariadb 459 MB) | kamal-proxy 151 MB |
 | Data | 19.8 MB SQLite (`production` 9.2 MB, queue 244 KB + 5.1 MB WAL) | 1.43 GB (files 1.2 GB, MariaDB 243 MB) | proxy config 39 KB |
 | **Disk** | **~2.1 GB** | **~4.0 GB** | OS 1.9 GB `/usr` + 2.2 GB `/var/log` |
 | **RAM** | **949.6 MiB** (24.9%) | **471.5 MiB** (12.4%) | 29.25 MiB (0.8%) |
 
-- Host: 13 GB / 38 GB disk used (34%, 24 GB free); 2.0 GiB / 3.7 GiB RAM used (1.7 GiB
-  available, **no swap**). Disk is a non-issue; RAM is the binding constraint.
-- **Reclaimable 1.83 GB** (`docker system df`): unused `nextcloud:28-apache` + old
-  `desisaga` image revisions. Keep ≥1 prior revision for Kamal rollback.
-- `journald` uncapped at 2.0 GB — consider `SystemMaxUse=500M`.
+- Host after the 2026-12-05 reclaim: **11 GB / 38 GB disk used (30%, 26 GB free)**;
+  2.0 GiB / 3.7 GiB RAM used (1.8 GiB available, **no swap**). Disk is a non-issue;
+  RAM is the binding constraint.
+- **Reclaimable now ~13 MB** (just `alpine:latest`, deliberately kept) — the 1.81 GB
+  `nextcloud:28-apache` image was deleted 2026-12-05. Old `desisaga` image revisions
+  remain on purpose: keep ≥1 prior revision for Kamal rollback.
+- `journald` still uncapped at 2.0 GB — `SystemMaxUse=500M` remains the one open
+  disk item (~1.5 GB).
 - Written up in `docs/meetings-nextcloud.md` → *Server capacity & usage* and
   `okf/technical-architecture.md` §2.1.
 
@@ -34,7 +37,8 @@ both hostnames served by one `kamal-proxy`.
 
 | # | Action | Frees | Risk |
 |---|---|---|---|
-| A1 | `docker rmi nextcloud:28-apache alpine:latest` | ~1.83 GB | none — 0 containers, volumes untouched |
+| A1 ✅ | **DONE 2026-12-05** — `docker rmi nextcloud:28-apache` | **1.81 GB done** (disk 34% → 30%, 24 GB → 26 GB free) | none — 0 containers, volumes untouched; both sites 200 after |
+| A1b | `alpine:latest` (13 MB) — **deliberately kept**, no harm | 13 MB | none, just ignored |
 | A2 | `SystemMaxUse=500M` in `/etc/systemd/journald.conf` + restart `systemd-journald` | ~1.5 GB | none |
 | A3 | *(optional)* trim `desisaga` images except current + previous (5 exited containers, `retain_containers: 5`) | ~828 MB | loses old rollback targets |
 
@@ -47,28 +51,59 @@ both hostnames served by one `kamal-proxy`.
 | B3 | **fail2ban** `sshd` jail + journald cap (see A2) | 337 auth attempts/hour, 760 IPs/7d, 2 GB journal | no |
 | B4 | **Nextcloud weight** — accept, or CDN covers it (B1) | `core-common.js` 5.75 MB raw / 1.2 MB gzip, 19 blocking requests | no |
 | B5 | **robots.txt + canonical** for filtered `/products?…` URLs | Meta crawler = 76% of traffic via `®ion=` crawl trap | yes |
+| B6 | **Nextcloud mail on 587** — Hetzner blocks outbound 25/465 (587 open, verified); no transport configured at all | guest invitations / notifications need a relay: `mail_smtpport=587`, `mail_smtpsecure=tls`, `mail_smtpauth=1` | no |
 
 **Never** `docker system prune --volumes` — deletes `desisaga_storage` (SQLite app DB)
 and `nextcloud_nextcloud_data` (1.2 GB of files).
 
-Automation `aut_242b9b19d001I8c3Fq1XlZ5lbR` ("Pre-deploy gate: disk reclaim + perf
-fixes (B1-B5)") reminds weekly (Mon 10:00 IST) — delete it once the pre-deploy items
-are done.
+Automation `aut_242f65d5d001JAMReruqA2P6ha` ("Pre-deploy gate: journald cap + perf
+fixes (B1-B6)") reminds weekly (Mon 10:00 IST) — delete it once the pre-deploy items
+are done. The disk half is **done** (image reclaimed 2026-12-05); journald cap is the
+only disk item left.
 
-### ▶️ Open: Nextcloud guest creation is broken (2026-12-05)
+### ▶️ Open: Nextcloud guest creation is broken (2026-12-05) — ROOT CAUSE CONFIRMED
 
-Adding a guest and assigning groups hangs. Server logs prove the create request
-(`PUT /ocs/v2.php/apps/guests/api/v1/users`) **never reaches the server** — the dialog
-loads groups + languages (200) then the tab goes silent. Browser-side render hang in
-`guests` 4.10.1 on NC 35; needs a DevTools console capture to confirm.
+**Not mail. Not Contacts. A self-retriggering Vue watcher in the group picker.**
+
+`guests` 4.10.1, `js/guests-init.mjs` → `GroupSelect`:
+
+```js
+watch: {
+  modelValue(e) { e.length === 0 && (this.selected = []) },          // new [] each run
+  selected()    { this.$emit('update:modelValue', this.selected.map(s => s.gid)) }
+}
+```
+
+…with the parent wiring it straight back (`@update:model-value="v => guest.groups = v"`).
+Any **empty** selection out of `NcSelect` (i.e. clearing/deselecting the group you just
+picked) makes the two watchers ping-pong forever: `selected = []` → emit `[]` → parent
+sets `groups = []` → `modelValue` watcher → `selected = []` → … Reproduced locally with
+Vue 3.5: `Maximum recursive updates exceeded`. No **Save/Invite** click required, and
+**zero network traffic** — which is exactly why the create request
+(`PUT /ocs/v2.php/apps/guests/api/v1/users`) never appears in the Apache log. Worst
+case on this instance: one group (`admin`) and `shareapi_only_share_with_group_members`
+off, so the picker starts empty instead of pre-selected.
+
+Correction to the earlier note: the tab was **not proven hard-frozen** — later logs show
+dashboard/heartbeat polling continuing, so the UI most likely stopped short of
+submitting. The watcher loop is confirmed by local repro regardless.
+
+- Fix is a one-line guard (emit only when the selection actually changed). **4.10.1 is
+  the latest release (2026-10-13, appstore says up to date)**, so this is an upstream
+  bug: hot-patch the bundled JS, wait, or file upstream.
+- **Do not install the Contacts app** — the header contacts menu only *links* to
+  `/apps/contacts`; the crash is in the guest app's own component. No shared code.
+- Talk's "Invite guest" uses the same dialog (`guests-talk.mjs`), so it hangs too.
+- Testing a call needs no guest at all: create a **public conversation** and share the
+  link (works today), or `occ user:add` a second account.
 
 Blockers found alongside:
 - **No mail transport**: `mail_smtpmode` unset, `sendmail` and `msmtp` absent → invites
-  can never be delivered.
+  can never be delivered. Hetzner blocks outbound 25/465; **587 works** (see B6).
 - **Cron partial failure**: `SQLSTATE[23000] 1062 Duplicate entry
   'OCA\Talk\BackgroundJob\RetryNotificationsJob'` on every run (NC 35 job registry race).
 - Workaround: `occ guests:add admin <email> --generate-password --display-name="Name"`
-  then assign groups from Settings → Users (the CLI has no `--group` flag).
+  then `occ group:adduser admin <email>` (the CLI has no `--group` flag and never emails).
 
 ### Meetings credentials
 
