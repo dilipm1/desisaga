@@ -1,8 +1,6 @@
 # Festival → hero/product image map
 # Source of truth for hero + product fallbacks.
-# For now CDN URLs (Pexels/Wikimedia). Long-term: ActiveStorage key with fallback to this.
-# Rule: image MUST depict the ritual samagri, not generic. Janmashtami = Krishna flute/peacock/matki; Sankranti = Pongal pot/kite/bonfire/sugarcane — not generic field.
-# Review quarterly. Last curated: 2026-09-02 (Janmashtami 236149→38731156, Sankranti variants → pongal/kite/bonfire/sugarcane for demo)
+# Curated: 2026-12-09 (replaced corrupt PDF ellu-bella & ritual-mismatched/duplicate regional images with optimized v2 JPEGs)
 default: "https://images.pexels.com/photos/1303092/pexels-photo-1303092.jpeg?auto=compress&cs=tinysrgb&w=800"
 festivals:
   Diwali: "https://images.pexels.com/photos/10182772/pexels-photo-10182772.jpeg?auto=compress&cs=tinysrgb&w=800"
@@ -10,27 +8,32 @@ festivals:
   Holi: "https://images.pexels.com/photos/2041707/pexels-photo-2041707.jpeg?auto=compress&cs=tinysrgb&w=800"
   Navratri: "https://images.pexels.com/photos/17264037/pexels-photo-17264037.jpeg?auto=compress&cs=tinysrgb&w=800"
   Raksha Bandhan: "https://images.pexels.com/photos/15474159/pexels-photo-15474159.jpeg?auto=compress&cs=tinysrgb&w=800"
-  Sankranti: "https://images.pexels.com/photos/35763759/pexels-photo-35763759.jpeg?auto=compress&cs=tinysrgb&w=800"
-  Ugadi: "https://images.pexels.com/photos/3650438/pexels-photo-3650438.jpeg?auto=compress&cs=tinysrgb&w=800"
-  Vaisakhi: "https://images.pexels.com/photos/326333/pexels-photo-326333.jpeg?auto=compress&cs=tinysrgb&w=800"
+  Sankranti: "/images/regions/thai-pongal-harvest.jpg"
+  Ugadi: "/images/regions/yugadi-pachadi-karnataka.jpg"
+  Vaisakhi: "/images/regions/vaisakhi-punjab-v2.jpg"
   Onam: "https://images.pexels.com/photos/6157052/pexels-photo-6157052.jpeg?auto=compress&cs=tinysrgb&w=800"
-  # FIX 2026-10-21: was pexels 2294341 (bottles — ritual-wrong) → /images/festivals/rama_ravana_vijay.jpg
-  # (Wikimedia Commons "Vishnu as Rama with Lakshmana killing Ravana", Guler c.1800, public domain — Rama shooting Ravana, Vijayadashami ritual-correct)
   Dussehra: "/images/festivals/rama_ravana_vijay.jpg"
   Shivratri: "https://images.pexels.com/photos/1258865/pexels-photo-1258865.jpeg?auto=compress&cs=tinysrgb&w=800"
   Rama Navami: "https://images.pexels.com/photos/289587/pexels-photo-289587.jpeg?auto=compress&cs=tinysrgb&w=800"
-  # FIX 2026-09-02: was 236149 (child with microphone) → 1448136 Stonehenge → 38731156 Krishna flute statue (ritual-correct: bansuri + peacock).
   Janmashtami: "https://images.pexels.com/photos/38731156/pexels-photo-38731156.jpeg?auto=compress&cs=tinysrgb&w=800"
-  Chhath Puja: "https://images.pexels.com/photos/1704486/pexels-photo-1704486.jpeg?auto=compress&cs=tinysrgb&w=800"
+  Chhath Puja: "/images/regions/chhath-puja-bihar.jpg"
   Puja: "https://images.pexels.com/photos/35407778/pexels-photo-35407778.jpeg?auto=compress&cs=tinysrgb&w=800"
   Wedding: "https://images.pexels.com/photos/18897125/pexels-photo-18897125.jpeg?auto=compress&cs=tinysrgb&w=800"
   Housewarming: "https://images.pexels.com/photos/18849556/pexels-photo-18849556.jpeg?auto=compress&cs=tinysrgb&w=800"
-# Per-region overrides (ritual-accurate for demo — 2026-09-02)
 regions:
   Sankranti:
     tamil-nadu: "/images/regions/thai-pongal-harvest.jpg"
     gujarat: "/images/regions/uttarayan-kite-hamper.jpg"
-    punjab: "/images/regions/maghi-lohri-hamper.jpg"
-    karnataka: "/images/regions/sankranti-ellu-bella-karnataka.jpg"
+    punjab: "/images/regions/maghi-lohri-punjab-v2.jpg"
+    karnataka: "/images/regions/ellu-bella-karnataka-v2.jpg"
     andhra-pradesh: "/images/regions/sankranti-bhogi-andhra.jpg"
-    telangana: "/images/regions/sankranti-kanuma-telangana.jpg"
+    telangana: "/images/regions/kanuma-sankranti-telangana-v2.jpg"
+  Ugadi:
+    karnataka: "/images/regions/yugadi-pachadi-karnataka.jpg"
+    maharashtra: "/images/regions/gudi-padwa-maharashtra.jpg"
+  Vaisakhi:
+    punjab: "/images/regions/vaisakhi-punjab-v2.jpg"
+    tamil-nadu: "/images/regions/puthandu-tamil-v2.jpg"
+    kerala: "/images/regions/vishu-kerala-v2.jpg"
+  Chhath Puja:
+    bihar: "/images/regions/chhath-puja-bihar.jpg"

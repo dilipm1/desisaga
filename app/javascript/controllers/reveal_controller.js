@@ -4,10 +4,12 @@ export default class extends Controller {
   static targets = ["item"]
 
   connect() {
-    if (!("IntersectionObserver" in window)) {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) {
       this.itemTargets.forEach((el) => el.classList.add("reveal-visible"))
       return
     }
+
+    document.documentElement.classList.add("js-reveal")
 
     this.observer = new IntersectionObserver(
       (entries) => {
@@ -18,7 +20,7 @@ export default class extends Controller {
           }
         })
       },
-      { threshold: 0.12 }
+      { threshold: 0.1 }
     )
 
     this.itemTargets.forEach((el) => this.observer.observe(el))
@@ -26,5 +28,6 @@ export default class extends Controller {
 
   disconnect() {
     this.observer?.disconnect()
+    this.observer = null
   }
 }

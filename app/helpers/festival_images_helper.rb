@@ -1,22 +1,21 @@
 module FestivalImagesHelper
-  CONFIG_PATH = Rails.root.join("config/festival_images.yml")
+  CONFIG_PATH = Rails.root.join("config/festival_images.yml").freeze
 
   def festival_image_for(category, region: nil)
-    cfg = self.class.festival_images_config
-    # region override (future) else category else default
-    cfg.dig("regions", category, region) ||
-      cfg.dig("festivals", category) ||
-      cfg["default"]
+    FestivalImagesHelper.image_for(category, region: region)
   end
 
   def self.festival_images_config
-    @festival_images_config ||= YAML.load_file(CONFIG_PATH)
+    @festival_images_config ||= (YAML.safe_load_file(CONFIG_PATH) || {}).freeze
+  rescue StandardError => e
+    Rails.logger&.warn("[FestivalImagesHelper] failed to load config: #{e.message}") if defined?(Rails)
+    {}.freeze
   end
 
   def self.image_for(category, region: nil)
     cfg = festival_images_config
-    cfg.dig("regions", category, region) ||
-      cfg.dig("festivals", category) ||
+    (region.present? && cfg.dig("regions", category.to_s, region.to_s)) ||
+      cfg.dig("festivals", category.to_s) ||
       cfg["default"]
   end
 end

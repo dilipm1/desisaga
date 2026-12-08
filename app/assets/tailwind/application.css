@@ -1,4 +1,7 @@
-@import "tailwindcss";
+@import "tailwindcss" source(none);
+@source "../../views";
+@source "../../helpers";
+@source "../../javascript";
 
 @theme inline {
   /* ── Night palette: the celebration at night ── */
@@ -10,6 +13,7 @@
   --color-flame: #E9B44C;
   --color-marigold: #E8731F;
   --color-kumkum: #C2322E;
+  --color-kumkum-light: #F27975;
   --color-leaf: #8FAE6B;
   --color-line: #422A1C;
 
@@ -19,12 +23,24 @@
   --font-mono: "Space Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
-body {
-  background: var(--color-night);
-  color: var(--color-parchment);
-  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+@layer base {
+  body {
+    background: var(--color-night);
+    color: var(--color-parchment);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  *:focus-visible {
+    outline: 2px solid var(--color-flame);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--color-flame);
+    color: var(--color-night);
+  }
 }
 
 /* Warm glows against the night canvas */
@@ -69,35 +85,35 @@ body {
   75% { transform: translateY(-20px) rotate(3deg); }
 }
 
+@keyframes toran-sway {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(3deg); }
+}
+
 /* Hero entrance: lines rise in sequence */
 @keyframes rise {
   from { opacity: 0; transform: translateY(28px); }
   to { opacity: 1; transform: translateY(0); }
 }
 .animate-rise { animation: rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both; }
-
 .animate-fade-in { animation: fade-in 0.5s ease-out forwards; }
 .animate-float { animation: float 10s ease-in-out infinite; }
+.animate-toran-sway { animation: toran-sway 5.2s ease-in-out infinite; transform-box: fill-box; transform-origin: top center; }
 .stagger-1 { animation-delay: 0.12s; }
 .stagger-2 { animation-delay: 0.24s; }
 .stagger-3 { animation-delay: 0.36s; }
 .stagger-4 { animation-delay: 0.48s; }
-.stagger-5 { animation-delay: 0.6s; }
-.stagger-6 { animation-delay: 0.72s; }
 
-/* Scroll reveal */
-.reveal {
+/* Progressive scroll reveal — content stays visible if JS fails/blocks */
+.js-reveal .reveal {
   opacity: 0;
   transform: translateY(24px);
   transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.reveal.reveal-visible {
+.js-reveal .reveal.reveal-visible {
   opacity: 1;
   transform: none;
 }
-
-*:focus-visible { outline: 2px solid var(--color-flame); outline-offset: 2px; }
-::selection { background: var(--color-flame); color: var(--color-night); }
 
 /* Rangoli light-pattern for dark surfaces */
 .rangoli-pattern {
@@ -109,24 +125,42 @@ body {
     radial-gradient(circle at 70% 30%, rgba(232, 115, 31, 0.04) 0%, transparent 25%);
 }
 
-/* Pagy pagination — night theme */
-.pagy-nav { display: inline-flex; align-items: center; gap: 0.25rem; }
-.pagy-nav .page a, .pagy-nav .page span {
-  display: inline-flex; align-items: center; justify-content: center;
-  min-width: 2.25rem; height: 2.25rem; padding: 0 0.6rem;
-  border-radius: 9999px; font-size: 0.875rem; font-weight: 500;
-  border: 1px solid var(--color-line); color: var(--color-parchment-dim);
+/* Pagy 9.4 pagination — night theme (<nav class="pagy nav">) */
+.pagy.nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.pagy.nav a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.25rem;
+  height: 2.25rem;
+  padding: 0 0.65rem;
+  border-radius: 9999px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  border: 1px solid var(--color-line);
+  color: var(--color-parchment-dim);
   transition: all 150ms;
 }
-.pagy-nav .page a:hover { border-color: rgba(233,180,76,0.5); color: var(--color-flame); }
-.pagy-nav .page.active span, .pagy-nav .page.current span {
-  background: var(--color-flame); border-color: transparent; color: var(--color-night);
+.pagy.nav a[href]:hover {
+  border-color: rgba(233, 180, 76, 0.5);
+  color: var(--color-flame);
 }
-.pagy-nav .page.prev.disabled span, .pagy-nav .page.next.disabled span {
-  opacity: 0.35; pointer-events: none;
+.pagy.nav a.current {
+  background: var(--color-flame);
+  border-color: transparent;
+  color: var(--color-night);
+  font-weight: 600;
+}
+.pagy.nav a[aria-disabled="true"] {
+  opacity: 0.35;
+  pointer-events: none;
 }
 
-/* Diya flicker — subtle scale + glow for transparent ghost diya */
+/* Diya flicker — CSS-only (respects prefers-reduced-motion) */
 @keyframes diya-flicker {
   0%, 100% { transform: scaleY(1) scaleX(1); opacity: 1; }
   25% { transform: scaleY(0.96) scaleX(1.02); opacity: 0.92; }
@@ -141,6 +175,10 @@ body {
 .animate-diya-glow { animation: diya-glow 1.5s ease-in-out infinite alternate; }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
-  .reveal { opacity: 1; transform: none; transition: none; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .js-reveal .reveal { opacity: 1; transform: none; transition: none; }
 }
