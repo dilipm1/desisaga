@@ -39,8 +39,7 @@ gem "kamal", require: false
 # Add HTTP asset caching/compression and X-Sendfile acceleration to Puma [https://github.com/basecamp/thruster/]
 gem "thruster", require: false
 
-# Use Active Storage variants [https://guides.rubyonrails.org/active_storage_overview.html#transforming-images]
-gem "image_processing", "~> 1.2"
+# Active Storage image_processing removed (unused; deferred until real photo uploads)
 gem "pagy", "~> 9.4"
 gem "ahoy_matey", "~> 5.0"
 gem "blazer"

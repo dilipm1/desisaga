@@ -39,9 +39,30 @@
 # Ignore CI service files.
 /.github
 
-# Ignore Kamal files.
-/config/deploy*.yml
+# Ignore Kamal & deployment files (including any backups)
+/config/deploy*
 /.kamal
+
+# Ignore backups, temp files, private keys
+*.backup*
+*.bak
+*.tmp
+*.pem
+
+# Ignore tests, docs, specs, scripts, and project notes (prevent leaking sensitive docs/logs into prod image)
+/test
+/docs
+/okf
+/specs
+/scripts
+/AGENTS.md
+/SESSION.md
+/grooming.md
+/README.md
+/Procfile.dev
+/.rubocop.yml
+/.mise.toml
+/data/backlog.json
 
 # Ignore development files
 /.devcontainer

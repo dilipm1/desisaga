@@ -3,10 +3,8 @@
 
 data_sources:
   main:
-    url: <%= ENV.fetch("BLAZER_DATABASE_URL", "sqlite3:#{Rails.root}/storage/#{Rails.env}.sqlite3") %>
-
-    # Note: timeout is not supported by SQLite adapter, leave unset
-    # timeout: 15
+    # Read-only SQLite connection (?readonly=true) prevents destructive queries / VACUUM INTO / writes
+    url: <%= ENV.fetch("BLAZER_DATABASE_URL", "sqlite3:#{Rails.root}/storage/#{Rails.env}.sqlite3?readonly=true&timeout=5000") %>
 
     # cache slow queries for 60 min
     cache:
@@ -16,7 +14,7 @@ data_sources:
 
     smart_variables:
       category: "SELECT DISTINCT category FROM products ORDER BY category ASC"
-      region: "SELECT DISTINCT region FROM products WHERE region IS NOT NULL ORDER BY region ASC"
+      region: "SELECT DISTINCT region FROM products WHERE region IS NOT NULL AND region != '' ORDER BY region ASC"
 
     linked_columns:
       # product_id: "/products/{value}"
@@ -37,7 +35,3 @@ user_name: email_address
 
 # lock down to admin users via before_action
 before_action_method: require_blazer_access
-
-check_schedules:
-  - "1 day"
-  - "1 hour"

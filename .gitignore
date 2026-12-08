@@ -8,6 +8,7 @@
 /tmp/*
 !/tmp/.keep
 !/tmp/pids
+/tmp/pids/*
 !/tmp/pids/.keep
 /log/*
 !/log/.keep
@@ -23,9 +24,14 @@
 
 # env & secrets
 .env*
+!.env.example
 *.pem
+*.backup*
+*.bak
+*.tmp
 
 # machine-local state
+scripts/oci/config
 scripts/oci/arm-instance-ip.txt
 scripts/oci/hunt.log
 scripts/oci/hunt.pid
