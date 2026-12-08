@@ -1,6 +1,22 @@
-<div class='pt-28 pb-20 bg-night min-h-screen'><div class='max-w-3xl mx-auto px-6'>
-<p class='font-mono text-[11px] uppercase tracking-[0.25em] text-flame mb-3'>Our Story</p>
-<h1 class='font-display text-4xl text-parchment mb-4'>About Desi Saga</h1>
-<p class='text-parchment-dim text-sm leading-relaxed'>Pre-curated hampers for Indian festivals and rituals — delivered before the celebration. Live at desisaga.com on Hetzner CX23.</p>
-<div class='mt-8 flex gap-3'><%= link_to 'Shop Hampers', products_path, class: 'bg-flame text-night px-6 py-3 rounded-md text-sm font-semibold' %></div>
-</div></div>
+<%
+  content_for :title, "About Us"
+  content_for :description, "The story behind Desi Saga — curated ritual-ready hampers for Indian Hindu festivals, weddings, housewarmings, and pujas."
+  content_for :canonical, about_url
+%>
+<div class="pt-28 pb-20 bg-night min-h-screen rangoli-pattern">
+  <div class="max-w-3xl mx-auto px-6">
+    <p class="font-mono text-[11px] uppercase tracking-[0.25em] text-flame mb-3">Our Story</p>
+    <h1 class="font-display text-4xl md:text-5xl text-parchment mb-6">About Desi Saga</h1>
+    <div class="festive-divider w-24 mb-8"></div>
+    <p class="text-parchment-dim text-base leading-relaxed mb-5">
+      Desi Saga curates ritual-ready gift hampers for Indian Hindu festivals and life milestones — from Diwali, Sankranti, Ugadi, and Onam to griha pravesh, weddings, and everyday pujas.
+    </p>
+    <p class="text-parchment-dim text-base leading-relaxed mb-8">
+      Every box is assembled around the regional tradition and Panchang calendar it belongs to, packed like a shagun, and shipped in time to be offered, opened, and shared with family.
+    </p>
+    <div class="flex flex-wrap gap-3">
+      <%= link_to "Shop Hampers", products_path, class: "bg-flame text-night px-6 py-3 rounded-md text-sm font-semibold hover:bg-marigold transition-colors" %>
+      <%= link_to "View Festival Calendar", "/#calendar", class: "border border-line text-parchment-dim hover:text-flame hover:border-flame/50 px-6 py-3 rounded-md text-sm font-medium transition-colors" %>
+    </div>
+  </div>
+</div>

@@ -1,40 +1,49 @@
-<% festival = @next_festival&.fetch(:festival) %>
-<div>
+<%
+  content_for :canonical, root_url
+  festival = @next_festival&.[](:festival)
+  days_left = @next_festival&.[](:days_left)
+  rituals = [
+    { icon_name: "flame", title: "Every item ritual-ready", desc: "Each piece is checked for the ritual it belongs to — diyas that light, rakhis that tie, camphor that burns — before it is packed." },
+    { icon_name: "calendar-clock", title: "Delivered before the celebration", desc: "We watch the festival date, not just the address. Hampers arrive in time to be offered, opened, and shared." },
+    { icon_name: "gift", title: "Packed like a shagun", desc: "Wrapped as a gift and ready to hand over, with a card written in your words for the family receiving it." }
+  ]
+%>
+<div data-controller="reveal">
   <!-- Festival hero -->
   <section class="relative min-h-[100svh] flex items-center overflow-hidden bg-night">
     <div class="absolute inset-0 bg-gradient-to-br from-night via-ember to-night"></div>
-    <div class="absolute -top-32 left-1/4 w-[700px] h-[700px] rounded-full bg-marigold/10 blur-[140px]"></div>
-    <div class="absolute bottom-0 right-0 w-[500px] h-[500px] rounded-full bg-kumkum/10 blur-[120px]"></div>
+    <div class="absolute -top-32 left-1/4 w-[700px] h-[700px] rounded-full bg-marigold/10 blur-[140px]" aria-hidden="true"></div>
+    <div class="absolute bottom-0 right-0 w-[500px] h-[500px] rounded-full bg-kumkum/10 blur-[120px]" aria-hidden="true"></div>
 
     <%= render "shared/spinning_mandala" %>
     <%= render "shared/floating_rangoli" %>
     <%= render "shared/toran_garland" %>
     <%= render "shared/diya_background", size: 440 %>
-    <%= render "shared/festival_hero_image", festival: festival %>
+    <%= render "shared/festival_hero_image", festival: festival, region: @selected_region %>
 
     <div class="max-w-7xl mx-auto px-6 lg:px-8 w-full relative z-10 pt-36 pb-28">
       <div class="max-w-2xl">
-        <p class="mb-8 font-mono text-sm font-semibold uppercase tracking-[0.25em] text-marigold flex items-center gap-3">
-          <span class="w-1.5 h-1.5 rounded-full bg-flame animate-pulse inline-block"></span>
+        <p class="mb-8 font-mono text-sm font-bold uppercase tracking-[0.25em] text-marigold flex items-center gap-3">
+          <span class="w-1.5 h-1.5 rounded-full bg-flame animate-pulse inline-block" aria-hidden="true"></span>
           Next on the calendar
         </p>
 
-        <h1 class="font-display text-6xl md:text-5xl lg:text-4xl leading-[1.02] tracking-tight text-parchment">
+        <h1 class="font-display text-5xl sm:text-6xl lg:text-7xl leading-[1.02] tracking-tight text-parchment">
           <span class="animate-rise block">Send the</span>
           <span class="animate-rise stagger-1 text-flame-gradient block">festival</span>
           <span class="animate-rise stagger-2 block">home.</span>
         </h1>
 
-<p class="mt-8 text-lg md:text-base text-parchment-dim leading-relaxed max-w-md">
+        <p class="animate-rise stagger-3 mt-8 text-base md:text-lg text-parchment-dim leading-relaxed max-w-md">
           Pre-curated hampers for every Indian festival and ritual — packed with the items your family will actually use, and delivered before the celebration.
         </p>
 
         <div class="animate-rise stagger-4 mt-10 flex flex-col sm:flex-row items-stretch sm:items-center gap-6">
           <div class="inline-flex items-center gap-5 border border-line rounded-lg bg-ember/60 px-5 py-4">
             <div class="min-w-24">
-              <p class="font-mono text-[10px] uppercase tracking-[0.2em] text-parchment-dim">Days until</p>
+              <p class="font-mono text-[10px] uppercase tracking-[0.2em] text-parchment-dim"><%= days_left == 0 ? "Happening" : "Days until" %></p>
               <p class="font-mono text-4xl md:text-5xl font-bold text-marigold tabular-nums leading-none mt-1.5">
-                <%= @next_festival ? @next_festival[:days_left] : "--" %>
+                <%= days_left == 0 ? "Today" : (days_left || "--") %>
               </p>
             </div>
             <div class="h-11 w-px bg-line"></div>
@@ -51,14 +60,15 @@
           </div>
 
           <div class="flex flex-col sm:flex-row gap-3">
-            <%= link_to festival ? products_path(category: festival.category) : products_path,
-                  class: "inline-flex items-center justify-center gap-2 bg-marigold text-night font-semibold px-7 py-4 text-sm rounded-md hover:bg-kumkum transition-colors warm-shadow" do %>
+            <% cta_params = festival ? { category: festival.category, region: @selected_region }.compact : {} %>
+            <%= link_to products_path(cta_params),
+                  class: "inline-flex items-center justify-center gap-2 bg-marigold text-night font-semibold px-7 py-4 text-sm rounded-md hover:bg-flame transition-colors warm-shadow" do %>
               Shop <%= festival ? festival.name : "hampers" %> <%= icon("arrow-right", css_class: "w-4 h-4") %>
             <% end %>
           </div>
         </div>
 
-        <% if festival %>
+        <% if festival && festival.items.present? %>
           <p class="mt-10 font-mono text-xs text-parchment-dim/80">
             <span class="text-marigold">What&rsquo;s inside</span>
             <span class="mx-2">·</span>
@@ -71,50 +81,44 @@
     <div class="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-night to-transparent"></div>
   </section>
 
-  <%= render "shared/year_calendar" %>
+  <%= render "shared/year_calendar", region: @selected_region %>
 
   <!-- Featured hampers -->
-  <section class="border-t border-line/60 bg-gradient-to-b from-night to-ember/40 py-24 md:py-32">
-    <div class="max-w-7xl mx-auto px-6 lg:px-8">
-      <div data-controller="reveal" class="reveal" data-reveal-target="item">
-        <div class="flex items-end justify-between gap-8 mb-12">
-          <div class="max-w-xl">
-            <p class="font-mono text-[11px] md:text-xs uppercase tracking-[0.25em] text-flame mb-4">This season</p>
-            <h2 class="font-display text-4xl md:text-5xl leading-tight text-parchment">Hampers for the season</h2>
-            <p class="mt-5 text-parchment-dim leading-relaxed">Handpicked best sellers — ready to pick, quick to send.</p>
+  <% if @featured_products.any? %>
+    <section class="border-t border-line/60 bg-gradient-to-b from-night to-ember/40 py-24 md:py-32">
+      <div class="max-w-7xl mx-auto px-6 lg:px-8">
+        <div class="reveal" data-reveal-target="item">
+          <div class="flex items-end justify-between gap-8 mb-12">
+            <div class="max-w-xl">
+              <p class="font-mono text-[11px] md:text-xs uppercase tracking-[0.25em] text-flame mb-4">This season</p>
+              <h2 class="font-display text-4xl md:text-5xl leading-tight text-parchment">Hampers for the season</h2>
+              <p class="mt-5 text-parchment-dim leading-relaxed">Handpicked best sellers — ready to pick, quick to send.</p>
+            </div>
+            <%= link_to products_path, class: "hidden sm:inline-flex items-center gap-2 text-sm font-medium text-parchment-dim hover:text-flame transition-colors shrink-0" do %>
+              View all hampers →
+            <% end %>
           </div>
-          <%= link_to products_path, class: "hidden sm:inline-flex items-center gap-2 text-sm font-medium text-parchment-dim hover:text-flame transition-colors shrink-0" do %>
-            View all hampers →
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <% @featured_products.each_with_index do |product, i| %>
+            <div data-reveal-target="item" class="reveal" style="transition-delay: <%= i * 90 %>ms">
+              <%= render "shared/product_card", product: product %>
+            </div>
           <% end %>
         </div>
-      </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-        <% @featured_products.each_with_index do |product, i| %>
-          <div data-controller="reveal" data-reveal-target="item"
-            class="reveal" style="transition-delay: <%= i * 90 %>ms">
-            <%= render "shared/product_card", product: product %>
-          </div>
+        <%= link_to products_path, class: "sm:hidden mt-10 inline-flex items-center gap-2 text-sm font-medium text-parchment-dim hover:text-flame transition-colors" do %>
+          View all hampers →
         <% end %>
       </div>
-
-      <%= link_to products_path, class: "sm:hidden mt-10 inline-flex items-center gap-2 text-sm font-medium text-parchment-dim hover:text-flame transition-colors" do %>
-        View all hampers →
-      <% end %>
-    </div>
-  </section>
+    </section>
+  <% end %>
 
   <!-- Built for the ritual -->
-  <%
-    rituals = [
-      { icon_name: "flame", title: "Every item ritual-ready", desc: "Each piece is checked for the ritual it belongs to — diyas that light, rakhis that tie, camphor that burns — before it is packed." },
-      { icon_name: "calendar-clock", title: "Delivered before the celebration", desc: "We watch the festival date, not just the address. Hampers arrive in time to be offered, opened, and shared." },
-      { icon_name: "gift", title: "Packed like a shagun", desc: "Wrapped as a gift and ready to hand over, with a card written in your words for the family receiving it." }
-    ]
-  %>
   <section class="relative py-24 md:py-32 bg-night rangoli-pattern">
     <div class="max-w-7xl mx-auto px-6 lg:px-8">
-      <div data-controller="reveal" class="reveal max-w-2xl mb-14" data-reveal-target="item">
+      <div class="reveal max-w-2xl mb-14" data-reveal-target="item">
         <p class="font-mono text-[11px] md:text-xs uppercase tracking-[0.25em] text-flame mb-4">Built for the ritual</p>
         <h2 class="font-display text-4xl md:text-5xl leading-tight text-parchment">A hamper should hold its place in the ceremony.</h2>
         <p class="mt-5 text-parchment-dim leading-relaxed">
@@ -124,7 +128,7 @@
 
       <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
         <% rituals.each_with_index do |item, i| %>
-          <div data-controller="reveal" data-reveal-target="item"
+          <div data-reveal-target="item"
             class="reveal h-full rounded-lg border border-line bg-ember p-7 hover:border-flame/40 transition-colors"
             style="transition-delay: <%= i * 110 %>ms">
             <div class="w-11 h-11 rounded-md bg-ember-light border border-line flex items-center justify-center text-flame mb-6">
@@ -143,16 +147,16 @@
     <div class="max-w-7xl mx-auto px-6 lg:px-8 py-12">
       <div class="flex flex-col md:flex-row items-center justify-center gap-8 md:gap-16 text-sm text-parchment-dim">
         <div class="flex items-center gap-2">
-          <span class="text-flame">★★★★★</span>
+          <span class="text-flame" aria-hidden="true">★★★★★</span>
           <span>4.9 / 5 from 500+ families</span>
         </div>
         <div class="flex items-center gap-2">
-          <%= icon("heart", css_class: "w-4 h-4 text-kumkum fill-kumkum") %>
+          <%= icon("heart", css_class: "w-4 h-4 text-kumkum-light fill-kumkum-light") %>
           <span>500+ hampers delivered</span>
         </div>
         <div class="flex items-center gap-2">
           <%= icon("truck", css_class: "w-4 h-4 text-flame") %>
-          <span>Free shipping over &#8377;999</span>
+          <span>Free shipping over <%= format_price(free_shipping_threshold_paise) %></span>
         </div>
       </div>
     </div>

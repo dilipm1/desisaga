@@ -1,3 +1,5 @@
+<% product = local_assigns.fetch(:product, @product) %>
+<% content_for :title, product.new_record? ? "Add New Product" : "Edit #{product.name}" %>
 <div class="max-w-2xl">
   <%= link_to admin_products_path, class: "text-sm text-parchment-dim hover:text-flame transition-colors mb-4 inline-block" do %>
     &larr; Back to Inventory
@@ -5,17 +7,17 @@
 
   <div class="bg-ember/20 rounded-xl p-8 border border-line">
     <p class="font-mono text-[11px] uppercase tracking-[0.25em] text-flame mb-2">Inventory</p>
-    <h2 class="font-display text-2xl text-parchment mb-6"><%= @product.new_record? ? "Add New Product" : "Edit Product" %></h2>
+    <h1 class="font-display text-2xl text-parchment mb-6"><%= product.new_record? ? "Add New Product" : "Edit Product" %></h1>
 
-    <% if @product.errors.any? %>
-      <div class="bg-kumkum/20 text-kumkum rounded px-4 py-3 mb-6 text-sm">
-        <ul>
-          <% @product.errors.full_messages.each do |message| %><li><%= message %></li><% end %>
+    <% if product.errors.any? %>
+      <div role="alert" class="bg-kumkum/20 border border-kumkum-light/40 text-kumkum-light rounded px-4 py-3 mb-6 text-sm">
+        <ul class="list-disc pl-4 space-y-1">
+          <% product.errors.full_messages.each do |message| %><li><%= message %></li><% end %>
         </ul>
       </div>
     <% end %>
 
-    <%= form_with model: @product, url: (@product.new_record? ? admin_products_path : admin_product_path(@product)), class: "space-y-6" do |form| %>
+    <%= form_with model: [ :admin, product ], class: "space-y-6" do |form| %>
       <% input_cls = "w-full bg-night text-parchment border border-line rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-flame/30 placeholder:text-parchment-dim/40" %>
 
       <div>
@@ -31,7 +33,7 @@
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <%= form.label :price_in_rupees, "Price (INR)", class: "block text-sm font-medium mb-2 text-parchment-dim" %>
-          <%= form.number_field :price_in_rupees, min: 0.01, step: 0.01, required: true, placeholder: "1999", value: @product.price_in_rupees, class: input_cls %>
+          <%= form.number_field :price_in_rupees, min: 0, step: 0.01, required: true, placeholder: "1999", value: product.price_in_rupees, class: input_cls %>
           <p class="text-parchment-dim/60 text-xs mt-1">Enter as rupees, e.g. 2499 or 2499.50 — stored as paise</p>
         </div>
         <div>
@@ -42,47 +44,47 @@
 
       <div>
         <%= form.label :region, "Region / State Variant (optional)", class: "block text-sm font-medium mb-2 text-parchment-dim" %>
-        <%= form.select :region, options_for_select([["All India / Default", ""]] + Product::REGIONS.reject { |r| r == "default" }.map { |r| [r.humanize, r] }, @product.region), {}, class: input_cls %>
-        <p class="text-parchment-dim/60 text-xs mt-1">For Sankranti (tamil-nadu vs gujarat), Ugadi (karnataka vs maharashtra), etc.</p>
+        <%= form.select :region, options_for_select([ [ "All India / Default", "" ] ] + Product::DISPLAY_REGIONS.map { |r| [ format_region(r), r ] }, product.region), {}, class: input_cls %>
+        <p class="text-parchment-dim/60 text-xs mt-1">For Sankranti (Tamil Nadu vs Gujarat), Ugadi (Karnataka vs Maharashtra), etc.</p>
       </div>
 
       <div>
-        <%= form.label :images, "Images (comma-separated URLs)", class: "block text-sm font-medium mb-2 text-parchment-dim" %>
-        <%= form.text_field :images, value: @product.images&.join(", "), placeholder: "https://example.com/image1.jpg, https://example.com/image2.jpg", class: input_cls %>
-        <p class="text-parchment-dim/60 text-xs mt-1">Separate multiple images with commas</p>
+        <%= form.label :images, "Images (one URL per line or comma-separated)", class: "block text-sm font-medium mb-2 text-parchment-dim" %>
+        <%= form.text_field :images, value: Array(product.images).join(", "), placeholder: "/images/regions/thai-pongal-harvest.jpg", class: input_cls %>
+        <p class="text-parchment-dim/60 text-xs mt-1">Only relative paths (/...) or https:// URLs are allowed</p>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <%= form.label :in_stock, "In Stock", class: "block text-sm font-medium mb-2 text-parchment-dim" %>
+          <p class="block text-sm font-medium mb-2 text-parchment-dim">Stock Status</p>
           <label class="inline-flex items-center gap-2 cursor-pointer">
-            <%= form.check_box :in_stock, class: "w-4 h-4 accent-[#E9B44C]" %>
-            <span class="text-sm text-parchment">Available</span>
+            <%= form.check_box :in_stock, class: "w-4 h-4 accent-flame" %>
+            <span class="text-sm text-parchment">Available in stock</span>
           </label>
         </div>
         <div>
-          <%= form.label :featured, "Featured on homepage", class: "block text-sm font-medium mb-2 text-parchment-dim" %>
+          <p class="block text-sm font-medium mb-2 text-parchment-dim">Homepage Visibility</p>
           <label class="inline-flex items-center gap-2 cursor-pointer">
-            <%= form.check_box :featured, class: "w-4 h-4 accent-[#E9B44C]" %>
-            <span class="text-sm text-parchment">Feature it</span>
+            <%= form.check_box :featured, class: "w-4 h-4 accent-flame" %>
+            <span class="text-sm text-parchment">Feature on homepage</span>
           </label>
         </div>
       </div>
 
       <div>
         <%= form.label :tags, "Tags (comma-separated)", class: "block text-sm font-medium mb-2 text-parchment-dim" %>
-        <%= form.text_field :tags, value: @product.tags&.join(", "), placeholder: "ritual, gift, premium", class: input_cls %>
+        <%= form.text_field :tags, value: Array(product.tags).join(", "), placeholder: "ritual, gift, premium", class: input_cls %>
       </div>
 
       <div>
         <%= form.label :ritual_contents, "Ritual Contents / Samagri (comma-separated)", class: "block text-sm font-medium mb-2 text-parchment-dim" %>
-        <%= form.text_area :ritual_contents, value: @product.ritual_contents&.join(", "), rows: 3,
+        <%= form.text_area :ritual_contents, value: Array(product.ritual_contents).join(", "), rows: 3,
               placeholder: "diya set, rangoli colors, sweets box, aarti thali", class: input_cls %>
         <p class="text-parchment-dim/60 text-xs mt-1">List the ritual items included in the hamper</p>
       </div>
 
-      <%= form.submit(@product.new_record? ? "Add Product" : "Update Product",
-            class: "w-full bg-flame text-night py-3 px-6 rounded-xl font-medium text-lg hover:opacity-90 transition-opacity cursor-pointer") %>
+      <%= form.submit(product.new_record? ? "Add Product" : "Update Product",
+            class: "w-full bg-flame text-night py-3 px-6 rounded-xl font-medium text-lg hover:bg-marigold transition-colors cursor-pointer") %>
     <% end %>
   </div>
 </div>
