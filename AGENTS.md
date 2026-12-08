@@ -1,7 +1,7 @@
 # desisaga.com — Ecommerce Project
 
 > ## 🔔 FIRST-TIME-OPEN REMINDER
-> **Read `SESSION.md` + `grooming.md` before doing anything.** Last session (2026-12-05) audited production capacity + performance: host **11 GB/38 GB disk (30%, 26 GB free after the 1.81 GB reclaim)**, 2.0/3.7 GiB RAM (no swap) — **desisaga.com ~2.1 GB disk / 950 MiB RSS, meetings.desisaga.com ~4.0 GB disk / 472 MiB RSS**; server is *fast* (app 4–20 ms) but Indian clients sit **164 ms RTT** with no CDN. **Before any production deploy, clear the gate in "Next Steps" item 0** (journald cap + B1–B6 perf/mail fixes; weekly reminder automation is armed). Next pending: review `grooming.md` (Phase 1 EPIC-6, Phase 2 DS-102), Meeus live, or Stripe when prioritized. Greet the user with this status unprompted.
+> **Read `SESSION.md` + `grooming.md` before doing anything.** Last session (2026-12-09) completed a full code + local + Hetzner deep audit (`docs/audits/2026-12-09-full-code-and-infra-audit.md`) AND executed all 6 Code Optimization Waves locally: Ruby `4.0.10` (patches `CVE-2026-132825`), Rails `8.1.4.1`, Puma `8.2.0` (**0 CVEs, 0 Brakeman warnings, 0 RuboCop offenses, 57 tests / 468 assertions green**), deleted unauth `/basecamp/capture` & XSS `basecamp-callback.html`, fixed 404→`/login` redirect & Meta `®ion=` trap & navbar Cart/mobile menu, replaced corrupt PDF image + compressed 52 MB → 2.27 MB, fixed 9+ 2027–2030 Panchang dates + `Asia/Kolkata` TZ, and precompressed assets (`gzip -9`). **Before deploying these code fixes to production**, clear the host-side items in "Next Steps" item 0 (backups, kernel reboot, UFW/fail2ban/SSH hardening, journald cap, swap, Cloudflare B1, SMTP B6). Greet the user with this status unprompted.
 
 ## Domain
 - **Domain**: desisaga.com
@@ -33,8 +33,8 @@
 | **Chhath Puja** | Soop + thekua | Bihar |
 
 ## Tech Stack (2026-08-31 — Rails 8.1 + Option B Panchang)
-- **Framework**: Ruby on Rails 8.1 (DHH-style defaults)
-- **Language**: Ruby 4.0.6 (managed via mise)
+- **Framework**: Ruby on Rails 8.1.4.1 (DHH-style defaults)
+- **Language**: Ruby 4.0.10 (managed via mise)
 - **Frontend**: Hotwire (Turbo + Stimulus) via Importmap — **no Node.js build step**
 - **Styling**: Tailwind CSS v4 (`tailwindcss-rails`, theme in `app/assets/tailwind/application.css`)
 - **Pagination**: Pagy 9.4 (`include Pagy::Backend/Frontend`, 12/storefront 20/admin, overflow → page 1)
@@ -223,14 +223,9 @@ Regions (`Product::REGIONS`): `tamil-nadu · gujarat · punjab · karnataka · m
 17. [ ] Grooming review (`grooming.md` Phase 1–3) — next session
 
 ## Current Status
-- [x] **Production live at `https://desisaga.com`** — Hetzner CX23 Nuremberg `nbg1` (`2.28.69.167`), Kamal + Docker + Puma 8.1.3, Rails 8.1 — 2026-09-01
-- [x] Rails 8.1 app verified: all storefront routes 200, cart flow end-to-end, admin login, admin create/delete with region, `/` hero + calendar (14 bases) + featured — 2026-08-31
-- [x] `bin/rails test` — 12 runs, 48 assertions, 0 failures
-- [x] Production assets precompile verified (Tailwind v4 build + pagy night styles)
-- [x] Security Audit (OWASP Top 10) & Optimization Roadmap (Waves 1-2 done) — pagy verified, brakeman 0, rubocop 0
-- [x] Vercel CI removed (`.github/workflows/ci-cd.yml` deleted), Rails `ci.yml` retained
-- [x] Festival engine: Own Panchang Option B live, 23 hampers seeded, regional hampers verified (Thai Pongal vs Uttarayan etc.)
-- [x] Dev server running at `http://localhost:3000` (PID 150662) — Calendar in navbar, hero image subtle float on right
+- [x] **Production live at `https://desisaga.com`** — Hetzner CX23 Nuremberg `nbg1` (`2.28.69.167`), Kamal + Docker + Puma 8.2.0, Rails 8.1.4.1, Ruby 4.0.10 (code ready locally; deploy pending host-side gate)
+- [x] **2026-12-09 Full Deep Audit & 6-Wave Code Optimization (local, ready for deploy)** — Report `docs/audits/2026-12-09-full-code-and-infra-audit.md`: 57 tests / 468 assertions green, 0 Brakeman warnings, 0 Bundler Audit CVEs (was 73), 0 Importmap CVEs, 0 RuboCop offenses (was 24); 25 hampers seeded; regional images compressed 52 MB → 2.27 MB (replaced 7.2 MB corrupt PDF & 5 mismatched photos); 2026–2030 Panchang dates astronomically verified + `Asia/Kolkata` TZ; fixed 404→`/login`, Meta `®ion=` trap, navbar Cart link & mobile toggle, Blazer read-only SQLite, CSP report-only, Cloudflare `trusted_proxies` + `forward_headers`, asset gzip precompression, `WEB_CONCURRENCY: 1`.
+- [x] **Hetzner host-side items still open** (measured 2026-12-09): **0 off-site backups**, 6 security kernels (`7.0.0-44`) + `libc6` awaiting reboot, UFW inactive / no fail2ban / `PasswordAuthentication yes` (10,406 failed SSH attempts/24h), `journald` uncapped 2.0 GB, 0 swap, unbounded Nextcloud container logs, dangling `myrss.desisaga.com` A record, Cloudflare B1 & SMTP B6.
 - [x] Infra decision 2026-09-01 (DEPLOYED): **Tier 1 Hetzner CX23 Nuremberg `nbg1` ~€5.49/mo (~₹500+VAT) + €0.60 IPv4 + Cloudflare free** — plan `docs/plans/hetzner-cx23-majestic-2026-09-01.md:1`, `okf/technical-architecture.md:1` (Majestic Monolith, delegated types). CX22→CX23 June 15 2026 price adj; Singapore CX unavailable (CPX only). `config/deploy.yml:10` **wired to `2.28.69.167`**.
 - [x] **www → apex 301 redirect** — `config/routes.rb` constraint + `config/deploy.yml` SAN cert; `www.desisaga.com/` 301 → `desisaga.com/`, `www.desisaga.com/*` 301 → `desisaga.com/*` (path preserved)
 - [x] hunt parallel: `us-chicago-1` (not ap-mumbai-1) — revisit Step 5 later
@@ -266,11 +261,12 @@ Regions (`Product::REGIONS`): `tamil-nadu · gujarat · punjab · karnataka · m
 0. **BEFORE ANY PRODUCTION DEPLOY — gate checks** (parked 2026-12-05, full detail in `docs/performance-audit-2026-12-05.md`):
    - **Disk:** ~~`docker rmi nextcloud:28-apache alpine:latest`~~ — **`nextcloud:28-apache` deleted 2026-12-05, 1.81 GB reclaimed** (disk 34% → 30%, 24 → 26 GB free); both sites verified 200. `alpine:latest` (13 MB) deliberately kept. **Still open:** cap journald `SystemMaxUse=500M` (~1.5 GB, currently uncapped at 2.0 GB). Optional: trim old `desisaga` images except current + previous (~828 MB). **Never** `docker system prune --volumes` (would delete the SQLite app DB + Nextcloud files).
    - **B1 Cloudflare in front** — Namecheap NS → Cloudflare, proxy A record, SSL Full (strict). RTT 164 ms → ~25 ms for Indian users. Biggest single win; no deploy needed.
-   - **B2 Precompress assets** — Turbo 105 KB + stimulus 46 KB + CSS 54 KB ship raw (no `.gz` in `public/assets`). `gzip -9 -k` in the Dockerfile, or `Rack::Deflater`. Ships with the deploy.
-   - **B3 fail2ban** `sshd` jail — 337 auth attempts/hour, 760 IPs/7d.
+   - **B2 Precompress assets** — ✅ **DONE in code (2026-12-09)** (`Dockerfile` `gzip -9 -k` over `public/assets`, ready to ship with next deploy).
+   - **B3 fail2ban + UFW + SSH hardening + kernel reboot** — 10,406 auth attempts/24h, `PasswordAuthentication yes`, 6 pending security kernels + `libc6` awaiting reboot.
    - **B4 Nextcloud weight** — `core-common.js` 5.75 MB raw / 1.2 MB gzip, 19 blocking requests. Accept, or let Cloudflare (B1) absorb it.
-   - **B5 robots.txt + canonical** for filtered `/products?…` URLs — Meta crawler is ~76% of traffic via a `®ion=` crawl trap.
-   - **B6 Nextcloud mail on port 587** — Hetzner Cloud blocks outbound **25 and 465** (verified on the box: both blocked, **587 open** with a live `220 smtp.gmail.com` banner; Brevo/SendGrid/Zoho/Mailgun reachable on 587). Nextcloud currently has **no mail transport at all** (`mail_smtpmode` unset, no `sendmail`/`msmtp`). Pick a relay, then set `mail_smtphost`, `mail_smtpport=587`, `mail_smtpsecure=tls`, `mail_smtpauth=1`, `mail_smtpname`, `mail_smtppassword`, `mail_from_address`, `mail_domain`. Self-hosting on 25 is impossible here.
+   - **B5 robots.txt + canonical + Meta `®ion=` trap fix** — ✅ **DONE in code (2026-12-09)** (`ProductsController` 301 redirect + param allowlist, `robots.txt`, canonical/noindex tags, ready to ship).
+   - **B6 Nextcloud + Rails mail on port 587** — Hetzner Cloud blocks outbound **25 and 465** (**587 open**). Rails mailer ready (`protocol: "https"` + credentials SMTP block); pick relay and set credentials on Rails & Nextcloud.
+   - **B7 Ahoy analytics hygiene** — ✅ **DONE in code (2026-12-09)** (`ErrorsController` fixes 404→`/login`, `Ahoy::Store#exclude?`, `ahoy_visits(started_at)` + `ahoy_events(time)` indexes, 90d recurring purge in `config/recurring.yml`, upgraded IST/noise-free Blazer SQL queries in `db/seeds.rb`, ready to ship + re-seed).
    - Weekly reminder automation `aut_242f65d5d001JAMReruqA2P6ha` ("Pre-deploy gate: journald cap + perf fixes (B1-B6)", Mon 10:00 IST); delete it once done.
 1. **Grooming review** — read `grooming.md:1` (EPIC-6 DS-601→604 first, then DS-102 price slider); confirm priority before coding.
 2. **Live Meeus calc** — fill `PanchangCalculator#solar_longitude` / `tithi_at_sunrise` stubs (Meeus Ch.25/47 + Lahiri) and cross-check against `data/festivals_generated_2026_2030.json` in tests.

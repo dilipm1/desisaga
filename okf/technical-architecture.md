@@ -1,16 +1,16 @@
 ---
 title: Desi Saga — Technical Architecture (Basecamp-inspired)
 kind: okf/technical-architecture
-version: 1.1.0
+version: 1.2.0
 owner: Tech Lead
-last_updated: 2026-12-05
+last_updated: 2026-12-09
 status: active
 tags: [architecture, basecamp, delegated-types, solid-stack, rails8]
 ---
 
 # Desi Saga — Technical Architecture (Mimicking Basecamp)
 
-> **Goal:** Make Desi Saga a *majestic monolith* like Basecamp — one Rails app, one repo, one deploy (Kamal), SQLite + Solid stack locally, MySQL-ready for SaaS scale, Hotwire throughout. Stripe & deploy infra remain **stubs** per 2026-09-01 decision until hosting choice lands.
+> **Goal:** Make Desi Saga a *majestic monolith* like Basecamp — one Rails app, one repo, one deploy (Kamal 2 + `kamal-proxy` on Hetzner CX23 `2.28.69.167`), SQLite + Solid stack, MySQL-ready for SaaS scale, Hotwire throughout. Stripe remains a stub until prioritized.
 
 ## 1. Basecamp (37signals) — what we mimic
 
@@ -18,7 +18,7 @@ tags: [architecture, basecamp, delegated-types, solid-stack, rails8]
 
 Basecamp 3/4/5 all run on **one chassis** — a single Rails monolith (197k LOC) that hasn't been rewritten in 10+ years. Key ideas:
 
-- **Majestic monolith** — one app, one big DB, no microservices. Deployed with **Kamal** (Docker + Traefik + Let's Encrypt) to own hardware (Dell R7625, 196 vCPU, <$20k/5yr) after exiting AWS EKS/RDS in 2023. Median request 19ms vs 67ms before.
+- **Majestic monolith** — one app, one big DB, no microservices. Deployed with **Kamal 2** (Docker + `kamal-proxy` + Let's Encrypt) to own hardware (Dell R7625, 196 vCPU, <$20k/5yr) after exiting AWS EKS/RDS in 2023. Median request 19ms vs 67ms before.
 - **Delegated Types (Recordings/Recordables)** — instead of STI or polymorphic:
   ```ruby
   # recordings table: tiny, no text columns, just metadata + recordable_type/id + bucket_id + parent_id
@@ -55,25 +55,25 @@ Basecamp 3/4/5 all run on **one chassis** — a single Rails monolith (197k LOC)
 
 ## 2. Desi Saga — current vs target
 
-### 2.1 Current (2026-09-01, Rails 8.1)
+### 2.1 Current (2026-12-09, Rails 8.1.4.1 / Ruby 4.0.10)
 
 ```
-desisaga.com → Puma (Hotwire Importmap + Tailwind v4)
-  ├── products table (SQLite, JSON columns images/tags/ritual_contents, 17 categories + region)
-  ├── users/sessions (bcrypt, built-in authentication)
-  ├── session[:cart] (no DB)
-  ├── Solid Cache/Queue/Cable (4 SQLite DBs per database.yml:26)
-  ├── data/festivals_generated_2026_2030.json (Lahiri table, 14 bases)
-  └── lib/panchang_calculator.rb + lib/festivals.rb (Option B)
+desisaga.com → kamal-proxy → Thruster → Puma (Hotwire Importmap + Tailwind v4)
+  ├── products table (SQLite, 25 hampers, 17 categories + region, NOT NULL + CHECK constraints)
+  ├── users/sessions (bcrypt, built-in authentication, 14d SESSION_TTL)
+  ├── ahoy_visits/ahoy_events + blazer_queries (read-only Blazer BI at /admin/blazer, 90d retention)
+  ├── buckets/recordings/product_recordables (EPIC-6 DS-601a skeleton hardened, dual-write pending)
+  ├── session[:cart] (memoized batch-loaded CartItem)
+  ├── Solid Cache/Queue/Cable (1 SQLite in dev/test, 4 SQLite DBs in production)
+  ├── data/festivals_generated_2026_2030.json (astronomically verified 2026-2030 Lahiri table, 14 bases)
+  └── lib/panchang_calculator.rb + lib/festivals.rb (Option B, Asia/Kolkata TZ)
 ```
 
-**Host capacity — measured 2026-12-05** on `ubuntu-4gb-nbg1-2` (Hetzner CX23 nbg1,
-38 GB disk / 3.7 GiB RAM, no swap): 13 GB used (34%), **~2.1 GB for this Rails app**
-(1.05 GB image + ~1.05 GB rollback revisions + 19.8 MB SQLite), 949.6 MiB RSS;
-**meetings.desisaga.com** (Nextcloud 35 + Talk + MariaDB) uses **~4.0 GB disk**
-(2.59 GB images + 1.43 GB volumes) and 471.5 MiB RSS. Host-wide: 2.0 GiB RAM used
-(54%), 1.7 GiB available — RAM is the binding constraint, not disk (24 GB free).
-Details and reclaim steps: `docs/meetings-nextcloud.md` → *Server capacity & usage*.
+**Host capacity — measured 2026-12-09** on `ubuntu-4gb-nbg1-2` (Hetzner CX23 nbg1,
+38 GB disk / 3.7 GiB RAM, no swap): **11 GB used (30%, 26 GB free)** after the 1.81 GB
+image reclaim. `desisaga-web` sits at 965 MiB RSS (`WEB_CONCURRENCY: 1` queued for next
+deploy to cut ~300–450 MiB); `meetings.desisaga.com` (Nextcloud 35 + Talk + MariaDB)
+uses ~4.0 GB disk and 432 MiB RSS. Full audit: `docs/audits/2026-12-09-full-code-and-infra-audit.md`.
 
 **Perceived latency — measured 2026-12-05:** the app is fast (server TTFB 22–32 ms,
 `Completed 200 OK in 4–17 ms`), but clients sit **164 ms** RTT from Nuremberg with no
@@ -100,9 +100,9 @@ App (Majestic Monolith, Kamal-ready)
 ├── Products: become recordables via recordings (delegated_type)
 ├── Catalog: bucket.recordings.products (one query, paginate, preload recordables)
 ├── Hotwire: Turbo Frames for filter (category/region chips preserve params via Pagy `params:`), Stimulus price slider
-├── DBs: development: 1 SQLite + 3 Solid DBs (already). Production: same 4 SQLite files on volume, MySQL-ready via Trilogy adapter switch (no code change) when we pick host
-├── Background: Solid Queue (separate DB `queue`) for festival refresh, seed, email — not RAM
-└── Deploy: Kamal `config/deploy.yml` remains placeholder IP, SSL via Kamal proxy (no Vercel)
+├── DBs: development/test: 1 SQLite DB. Production: 4 SQLite files on volume, MySQL-ready via Trilogy adapter switch when scaling beyond single host
+├── Background: Solid Queue (separate DB `queue`) for Ahoy/session retention, festival refresh, email
+└── Deploy: Kamal 2 (`config/deploy.yml` wired to `2.28.69.167`), SSL via `kamal-proxy` + Cloudflare (Gate B1)
 ```
 
 **Why this helps Desi Saga:** Adding `Onam Sadhya` vs `Thai Pongal` becomes a `Recording` copy (pointer to same `recordable`) + new `Bucket` (region), not data duplication. Timeline `Bucket.recordings.order(:date)` replaces 14-table UNION. Export/copy/trash are one controller.

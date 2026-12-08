@@ -1,10 +1,10 @@
 require "test_helper"
 
 class SessionsControllerTest < ActionDispatch::IntegrationTest
-  setup { @user = User.take }
+  setup { @user = users(:one) }
 
   test "new" do
-    get new_session_path
+    get login_path
     assert_response :success
   end
 
@@ -12,7 +12,7 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     post session_path, params: { email_address: @user.email_address, password: "password" }
 
     assert_redirected_to root_path
-    assert cookies[:session_id]
+    assert cookies[:session_id].present?
   end
 
   test "create with invalid credentials" do
@@ -22,10 +22,24 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     assert_nil cookies[:session_id]
   end
 
-  test "destroy" do
-    sign_in_as(User.take)
+  test "create with missing or malformed array params does not crash" do
+    post session_path, params: {}
+    assert_redirected_to login_path
 
-    delete session_path
+    post session_path, params: { email_address: [ "a", "b" ], password: [ "x" ] }
+    assert_redirected_to login_path
+  end
+
+  test "authenticated admin visiting login redirects to admin root" do
+    sign_in_as(@user)
+    get login_path
+    assert_redirected_to admin_root_path
+  end
+
+  test "destroy via logout alias" do
+    sign_in_as(@user)
+
+    delete logout_path
 
     assert_redirected_to login_path
     assert_empty cookies[:session_id]

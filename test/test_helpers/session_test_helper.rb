@@ -10,6 +10,7 @@ module SessionTestHelper
 
   def sign_out
     Current.session&.destroy!
+    Current.session = nil
     cookies.delete("session_id")
   end
 end

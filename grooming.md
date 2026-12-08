@@ -130,8 +130,18 @@
 
 ## Next Steps — v1.2.0 Cycle 1 (added 2026-09-10)
 
-- [ ] TODO-601a Recording skeleton (~3d, Must): migrations buckets/product_recordables/recordings + models Bucket/Recording(delegated_type)/ProductRecordable — app/models/recording.rb:1 — no controller change
-- [ ] TODO-601b Dual-write catalog (~4d, Must): admin dual-write + rake recordings:backfill (23 hampers) + ProductsController#index:9 via bucket.recordings scope
+- [x] TODO-601a Recording skeleton (~3d, Must): migrations buckets/product_recordables/recordings + models Bucket/Recording(delegated_type)/ProductRecordable — shipped & hardened 2026-12-09 (non-unique `product_recordables.slug` for immutable versioning, `creator_id` & timeline indexes)
+- [ ] TODO-601b Dual-write catalog (~4d, Must): admin dual-write + rake recordings:backfill (25 hampers) + ProductsController#index via bucket.recordings scope
 - [ ] TODO-102 FULL slider (~3d, Should): Stimulus price_slider_controller + Turbo Frame products-grid, ?min_price=&max_price= — app/views/products/index.html.erb:13
 - [ ] TODO-602 (~4d) → TODO-603 (~3d) → TODO-604 (~2d)
 - [ ] Cleanup: archive old DS-601 + update DS-102 description in Basecamp UI (EPIC-6 10259550244 / EPIC-1 10196585556)
+
+## Next Steps — v1.3.0 Cycle 2: Bot-traffic & analytics hygiene (added 2026-12-05)
+
+> Source: bot-traffic analysis (2026-12-05, read-only, all numbers measured — see `docs/performance-audit-2026-12-05.md:1`).
+> **Problem:** 67% of daily requests are Meta's crawler trapped in `®ion=` permutations of `/products` (3,243/4,845 on Dec 4); ~27% more are `/login` fingerprinting scanners (12,844/19,731 all-time visits — but only **1** `POST /session` all day, they never try passwords). Ahoy undercounts (its tables see only 26% of requests: 1,245/4,845 on Dec 4). Real humans ≈ 20 visits in 75 days.
+
+- [x] TODO-B5 Kill the Meta `®ion=` crawl trap (done in code 2026-12-09, pending deploy): `public/robots.txt`, `<link rel="canonical">`, `noindex` on filtered views, `ProductsController#index` param allowlisting + 301 on `®` queries.
+- [ ] TODO-B1 Cloudflare in front (~1d, Must, gate B1): Namecheap NS → Cloudflare, proxy A record + SSL Full (strict). Code prereqs (`forward_headers: true` in `config/deploy.yml` + Cloudflare `trusted_proxies` in `production.rb`) added 2026-12-09 — deploy before flipping DNS.
+- [x] TODO-AHOY Analytics hygiene (done in code 2026-12-09, pending deploy + `db:seed`): fixed 404→`/login` redirect via `ErrorsController`, added `Ahoy::Store#exclude?`, `ahoy_visits(started_at)` & `ahoy_events(time)` indexes, 90-day recurring purge in `config/recurring.yml`, and IST noise-free Blazer queries in `db/seeds.rb`.
+- [ ] TODO-B3 fail2ban sshd jail + UFW + SSH hardening + kernel reboot (~1d, Should, gate B3): 10,406 failed auths/24h, `PasswordAuthentication yes`, 6 kernels + `libc6` pending reboot on Hetzner.

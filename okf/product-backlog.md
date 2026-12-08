@@ -1,9 +1,9 @@
 ---
 title: Desi Saga — Product Backlog
 kind: okf/product-backlog
-version: 1.2.0
+version: 1.2.1
 owner: Product Owner
-last_updated: 2026-09-10
+last_updated: 2026-12-09
 status: active
 tags: [backlog, moscow, epics, basecamp]
 ---
@@ -94,8 +94,8 @@ tags: [backlog, moscow, epics, basecamp]
 
 | ID | Story (PROMPT) | Priority | Status | Acceptance Criteria (DELIVER) | Nodes | Notes |
 |---|---|---|---|---|---|---|
-| DS-601a | As a dev, I can create a Recording with delegated_type recordable (ProductRecordable skeleton) | Must | ⬜ Backlog | Recording model with `delegated_type :recordable` exists; ProductRecordable migrates clean; tests green, no catalog change | buckets -> recordings -> recordables | Groomed 2026-09-10: split from DS-601, ~3d; Basecamp created 2026-09-10 |
-| DS-601b | As a dev, the /products catalog reads via recording scope with dual-write kept | Must | ⬜ Backlog | `bucket.recordings.products` returns catalog; `/products` works via recording scope; dual-write + backfill 23 hampers | recordings -> catalog -> dual-write | Groomed 2026-09-10: split from DS-601, ~4d; Basecamp created 2026-09-10 |
+| DS-601a | As a dev, I can create a Recording with delegated_type recordable (ProductRecordable skeleton) | Must | ✅ Done (2026-12-09) | Recording model with `delegated_type :recordable` exists; ProductRecordable migrates clean; tests green, no catalog change | buckets -> recordings -> recordables | Shipped & schema-hardened 2026-12-09 (non-unique slug for immutable versions, creator_id & timeline indexes) |
+| DS-601b | As a dev, the /products catalog reads via recording scope with dual-write kept | Must | ⬜ Backlog | `bucket.recordings.products` returns catalog; `/products` works via recording scope; dual-write + backfill 25 hampers | recordings -> catalog -> dual-write | Groomed 2026-09-10: split from DS-601, ~4d; Basecamp created 2026-09-10 |
 | DS-602 | As a dev, I can scope access by bucket (region/shop) not global admin? | Should | ⬜ Backlog | Bucket `bucketable` types (Shop, Region); `bucket.accesses`; region filter via bucket not `Product.region` string | bucket → access → recordings | Groomed 2026-09-10: bucket access after dual-write, about 4d |
 | DS-603 | As a PO, I can see product/festival change history and roll back | Should | ⬜ Backlog | Event `recording_id, recordable_id, actor`; every create writes Event; history compare view | recording → events → history | Groomed 2026-09-10: events and history after buckets, about 3d |
 | DS-604 | As a dev, I can run festival refresh + jobs via Solid Queue in separate DB | Could | ⬜ Backlog | Queue job for `PanchangCalculator` refresh; `Mission Control` at `/jobs` (admin); 4 DBs already `config/database.yml:26` | queue → job → poll | Groomed 2026-09-10: queue polish last, about 2d |
@@ -121,4 +121,4 @@ tags: [backlog, moscow, epics, basecamp]
 2. No story enters a cycle without **acceptance criteria** (DELIVER).
 3. Reviewers must be **non-authors** (writer/checker separation).
 4. Priority is MoSCoW — re-validate each grooming.
-5. Sync `data/backlog.json` → Basecamp with `npm run sync:basecamp` after backlog changes.
+5. Sync `data/backlog.json` → Basecamp with `node scripts/basecamp-sync.mjs` after backlog changes.

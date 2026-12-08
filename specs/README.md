@@ -1,33 +1,4 @@
-# Desi Saga — API Specs (Contract-First)
+# Desi Saga — API Specs (Archived Pre-Rails Draft)
 
-> **Context Engineering layer** — these specs are the source of truth for API contracts. Implementation code derives from them (spec-driven development per Martin Fowler). Each spec node feeds the knowledge graph; see `docs/knowledge-graph.md`.
-
-## Status
-
-| Spec | Endpoint | Status |
-|---|---|---|
-| `openapi.yaml` | Product catalog, cart, checkout, webhook | Draft (contract-first, not yet served) |
-
-## How to Use
-
-1. **Author the contract** in `openapi.yaml` before implementing.
-2. **Generate types** from the spec into `src/types/`:
-   ```bash
-   npm i -D openapi-typescript
-   npx openapi-typescript specs/openapi.yaml -o src/types/api.ts
-   ```
-3. Implement server routes against the contract.
-4. On any change, regenerate types and update the knowledge graph.
-
-## Scope (MVP)
-
-- Product catalog (list, get by slug, filter by category)
-- Cart operations (add, remove, update quantity)
-- Checkout session creation (Stripe test mode)
-- Order webhook (payment success)
-
-## Out of Scope (later)
-
-- Auth/user accounts
-- Admin/order management API
-- Real Stripe keys
+> **Status: ARCHIVED (Pre-Rails Next.js Draft — Superseded 2026-08-23).**  
+> `specs/openapi.yaml` was written for the original Next.js + `localStorage` + `/api/*` prototype (`desisaga.vercel.app`). The production application is a **Ruby on Rails 8.1 Hotwire/Turbo HTML monolith** (`https://desisaga.com`) whose authoritative routes live in `config/routes.rb` (storefront `/products`, `/cart`, `/cart_items`, `/checkout`, `/admin/products`, `/admin/blazer`). Keep `openapi.yaml` strictly as historical reference unless a public JSON API is intentionally introduced later.

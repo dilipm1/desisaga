@@ -1,12 +1,12 @@
 {
-  "version": "1.2.0",
+  "version": "1.2.1",
   "source": "desisaga-product-backlog",
-  "last_updated": "2026-09-10",
+  "last_updated": "2026-12-09",
   "tool": "Basecamp 4",
   "project_name": "DesiSaga",
   "sync": {
     "script": "scripts/basecamp-sync.mjs",
-    "command": "npm run sync:basecamp"
+    "command": "node scripts/basecamp-sync.mjs"
   },
   "epics": [
     {
@@ -406,8 +406,9 @@
             "Model tests green; no catalog behavior change yet"
           ],
           "graph_nodes": "buckets -> recordings -> recordables",
-          "status": "backlog",
-          "note": "Groomed 2026-09-10: split from DS-601; skeleton first, about 3d"
+          "status": "done",
+          "shipped_at": "2026-12-09",
+          "note": "Skeleton tables/models exist and hardened 2026-12-09 (non-unique product_recordables.slug for immutable versioning, creator_id & timeline indexes, tests green)"
         },
         {
           "id": "DS-601b",

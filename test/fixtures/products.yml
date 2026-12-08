@@ -1,27 +1,76 @@
-# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
-
 diwali_hamper:
   name: Diwali Delight Hamper
   slug: diwali-delight-hamper
-  description: Curated Diwali hamper
+  description: Curated Diwali hamper with handcrafted clay diyas
   price: 249900
   currency: INR
   category: Diwali
-  images: []
+  images:
+    - "https://images.pexels.com/photos/10182772/pexels-photo-10182772.jpeg?auto=compress&cs=tinysrgb&w=800"
   in_stock: true
   featured: true
-  tags: []
-  ritual_contents: []
+  tags:
+    - diwali
+    - diya
+    - sweets
+  ritual_contents:
+    - clay diyas
+    - rangoli colors
+    - sweets box
 
 puja_kit:
   name: Complete Puja Kit
   slug: complete-puja-kit
-  description: Traditional puja kit
+  description: Traditional puja kit with brass thali
   price: 189900
   currency: INR
   category: Puja
   images: []
   in_stock: true
   featured: false
-  tags: []
-  ritual_contents: []
+  tags:
+    - puja
+    - brass
+  ritual_contents:
+    - brass thali
+    - camphor
+    - kumkum
+
+pongal_hamper:
+  name: Thai Pongal Harvest Hamper
+  slug: thai-pongal-harvest
+  description: Traditional Tamil Nadu Pongal pot and sugarcane hamper
+  price: 259900
+  currency: INR
+  category: Sankranti
+  region: tamil-nadu
+  images:
+    - "/images/regions/thai-pongal-harvest.jpg"
+  in_stock: true
+  featured: true
+  tags:
+    - pongal
+    - sankranti
+    - tamil
+  ritual_contents:
+    - pongal pot
+    - sugarcane
+    - jaggery
+
+out_of_stock_hamper:
+  name: Vintage Onam Sadhya Hamper
+  slug: vintage-onam-sadhya
+  description: Seasonal Kerala Onam hamper currently sold out
+  price: 299900
+  currency: INR
+  category: Onam
+  region: kerala
+  images: []
+  in_stock: false
+  featured: false
+  tags:
+    - onam
+    - kerala
+  ritual_contents:
+    - banana leaves
+    - payasam mix

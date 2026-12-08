@@ -25,6 +25,7 @@ class E2EFullRegressionTest < ActionDispatch::IntegrationTest
 
     get "/products", params: { region: "tamil-nadu" }, headers: @browser_headers
     assert_response :success
+    assert_select "h3", "Thai Pongal Harvest Hamper"
 
     assert_difference -> { Ahoy::Event.where(name: "product_viewed").count }, 1 do
       get "/products/#{@product.slug}", headers: @browser_headers
@@ -50,8 +51,9 @@ class E2EFullRegressionTest < ActionDispatch::IntegrationTest
       assert_redirected_to checkout_success_path
     end
 
-    get "/checkout/success", headers: @browser_headers
+    follow_redirect!
     assert_response :success
+    assert_select "h1", /Shubh Labh/
 
     # 4. Security & Access Control for Anonymous / Unauthenticated
     get "/admin/products"
@@ -63,7 +65,7 @@ class E2EFullRegressionTest < ActionDispatch::IntegrationTest
     # 5. Admin Authentication
     sign_in_as(@admin)
 
-    # 6. Admin Panel CRUD
+    # 6. Admin Panel CRUD view
     get "/admin/products"
     assert_response :success
     assert_select "h1", /Inventory/i
@@ -71,21 +73,16 @@ class E2EFullRegressionTest < ActionDispatch::IntegrationTest
     get "/admin/products/new"
     assert_response :success
 
-    # 7. Blazer Analytics Dashboard & Query Executions
+    # 7. Blazer Analytics Dashboard + Read-Only Enforcement
     get "/admin/blazer"
     assert_response :success
 
-    # Seed starter blazer queries if in-memory test DB hasn't run seeds
-    if Blazer::Query.count.zero?
-      Blazer::Query.create!(name: "Test Daily Visits", statement: "SELECT date(started_at) AS day, count(*) AS visits FROM ahoy_visits GROUP BY 1 ORDER BY 1 DESC LIMIT 10;")
-      Blazer::Query.create!(name: "Test Funnel", statement: "SELECT name, count(*) AS total_events FROM ahoy_events GROUP BY name ORDER BY total_events DESC;")
-    end
+    read_res = Blazer.data_sources["main"].run_statement("SELECT COUNT(*) AS cnt FROM products")
+    assert_nil read_res.error, "Blazer read query failed: #{read_res.error}"
+    assert read_res.rows.is_a?(Array)
 
-    Blazer::Query.find_each do |query|
-      res = Blazer.data_sources["main"].run_statement(query.statement)
-      assert_nil res.error, "Blazer query '#{query.name}' failed with error: #{res.error}"
-      assert res.rows.is_a?(Array), "Blazer query '#{query.name}' did not return rows"
-    end
+    write_res = Blazer.data_sources["main"].run_statement("DELETE FROM products")
+    assert write_res.error.present?, "Expected Blazer read-only connection to reject DELETE"
 
     # 8. Sign Out
     sign_out
@@ -95,9 +92,9 @@ class E2EFullRegressionTest < ActionDispatch::IntegrationTest
     get "/admin/blazer"
     assert_redirected_to "/login"
 
-    # 9. Panchang Engine
-    fest = Festivals.next_festival
+    # 9. Panchang Engine (pinned date for determinism)
+    fest = Festivals.next_festival(from: Date.new(2026, 9, 1))
     assert fest.present?
-    assert fest[:festival]&.name.present? || fest[:name].present?
+    assert_equal "Krishna Janmashtami", fest[:festival].name
   end
 end
