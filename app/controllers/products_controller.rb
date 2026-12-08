@@ -1,27 +1,44 @@
 class ProductsController < ApplicationController
   allow_unauthenticated_access
 
+  SORT_ORDERS = {
+    "name"       => { name: :asc, id: :asc },
+    "price"      => { price: :asc, id: :asc },
+    "price.desc" => { price: :desc, id: :asc }
+  }.freeze
+
   def index
-    sort = params[:sort].in?(%w[name price price.desc]) ? params[:sort] : "name"
-    order_sql = case sort
-    when "name"       then "name ASC"
-    when "price"      then "price ASC"
-    when "price.desc" then "price DESC"
+    # Terminate Meta crawler ®ion= entity-mangling loop cleanly at the controller edge
+    if request.query_string.include?("%C2%AE") || request.query_string.include?("%c2%ae") || request.query_string.include?("\u00AE")
+      redirect_to products_path, status: :moved_permanently
+      return
     end
-    scope = Product.order(Arel.sql(order_sql))
-    scope = scope.in_category(params[:category]) if params[:category].in?(Product::CATEGORIES)
-    scope = scope.in_region(params[:region]) if params[:region].present? && params[:region].in?(Product::REGIONS)
-    scope = scope.search(params[:q]) if params[:q].present?
-    @pagy, @products = pagy(scope, limit: 12, params: request.query_parameters)
-    @selected_category = params[:category]
-    @selected_region = params[:region]
-    @selected_sort = sort
-  rescue Pagy::OverflowError
-    @pagy, @products = pagy(scope, limit: 12, page: 1, params: request.query_parameters)
+
+    @selected_sort     = params[:sort].presence_in(SORT_ORDERS.keys) || "name"
+    @selected_category = params[:category].presence_in(Product::CATEGORIES)
+    @selected_region   = params[:region].presence_in(Product::DISPLAY_REGIONS)
+    @query             = params[:q].is_a?(String) ? params[:q].strip.first(100).presence : nil
+
+    scope = Product.order(SORT_ORDERS[@selected_sort])
+    scope = scope.in_category(@selected_category) if @selected_category
+    scope = scope.in_region(@selected_region) if @selected_region
+    scope = scope.search(@query) if @query
+
+    permitted_query = {
+      category: @selected_category,
+      region: @selected_region,
+      q: @query,
+      sort: (@selected_sort unless @selected_sort == "name")
+    }.compact
+
+    page_num = [ params[:page].to_i, 1 ].max
+    @pagy, @products = pagy(scope, limit: 12, page: page_num, params: permitted_query)
+  rescue Pagy::OverflowError, Pagy::VariableError
+    @pagy, @products = pagy(scope, limit: 12, page: 1, params: permitted_query)
   end
 
   def show
-    @product = Product.find_by_slug!(params[:slug])
+    @product = Product.find_by!(slug: params[:slug].to_s)
     ahoy.track "product_viewed", {
       product_id: @product.id,
       name: @product.name,
@@ -30,6 +47,6 @@ class ProductsController < ApplicationController
       price: @product.price
     }
   rescue ActiveRecord::RecordNotFound
-    not_found
+    render_not_found
   end
 end

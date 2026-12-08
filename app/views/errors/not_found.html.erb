@@ -1,8 +1,10 @@
-<div class="min-h-[70vh] flex items-center justify-center bg-night rangoli-pattern">
+<%
+  content_for :title, "404 — Page Not Found"
+  content_for :robots, "noindex, nofollow"
+%>
+<div class="min-h-[70vh] flex items-center justify-center bg-night rangoli-pattern pt-24">
   <div class="text-center max-w-md mx-auto px-6 py-20">
-    <svg viewBox="0 0 24 24" fill="none" class="w-8 h-8 text-flame mx-auto mb-4">
-      <path d="M12 0L14 10L24 12L14 14L12 24L10 14L0 12L10 10Z" fill="currentColor"/>
-    </svg>
+    <%= icon("sparkle", css_class: "w-8 h-8 text-flame mx-auto mb-4") %>
     <h1 class="font-display text-5xl text-parchment mb-2">404</h1>
     <h2 class="text-lg font-semibold text-parchment mb-2">This page isn&rsquo;t on the calendar</h2>
     <p class="text-parchment-dim text-sm mb-8">The page you&rsquo;re looking for doesn&rsquo;t exist.</p>

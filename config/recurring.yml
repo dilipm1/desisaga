@@ -1,15 +1,12 @@
-# examples:
-#   periodic_cleanup:
-#     class: CleanSoftDeletedRecordsJob
-#     queue: background
-#     args: [ 1000, { batch_size: 500 } ]
-#     schedule: every hour
-#   periodic_cleanup_with_command:
-#     command: "SoftDeletedRecord.due.delete_all"
-#     priority: 2
-#     schedule: at 5am every day
-
 production:
   clear_solid_queue_finished_jobs:
     command: "SolidQueue::Job.clear_finished_in_batches(sleep_between_batches: 0.3)"
     schedule: every hour at minute 12
+
+  prune_old_ahoy_analytics:
+    command: "cutoff = 90.days.ago; Ahoy::Event.where('time < ?', cutoff).in_batches(of: 1000).delete_all; Ahoy::Visit.where('started_at < ?', cutoff).in_batches(of: 1000).delete_all"
+    schedule: at 3:30am every day
+
+  prune_expired_sessions:
+    command: "Session.where('created_at < ?', Authentication::SESSION_TTL.ago).in_batches(of: 1000).delete_all"
+    schedule: at 4:00am every day

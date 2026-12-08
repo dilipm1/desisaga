@@ -1,1 +1,18 @@
-# See https://www.robotstxt.org/robotstxt.html for documentation on how to use the robots.txt file
+# Robots rules for desisaga.com
+User-agent: *
+Disallow: /admin
+Disallow: /login
+Disallow: /logout
+Disallow: /session
+Disallow: /passwords
+Disallow: /cart
+Disallow: /cart_items
+Disallow: /checkout
+Disallow: /coming-soon
+Disallow: /basecamp
+Disallow: /*?*region=
+Disallow: /*®ion*
+Disallow: /*%C2%AEion*
+Disallow: /*%c2%aeion*
+Disallow: /*?*q=
+Disallow: /*?*sort=

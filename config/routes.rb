@@ -1,13 +1,13 @@
 Rails.application.routes.draw do
-  constraints(host: "www.desisaga.com") do
-    get "/", to: redirect("https://desisaga.com/", status: 301)
-    get "*path", to: redirect { |params, req| "https://desisaga.com#{req.fullpath}" }, status: 301
+  constraints(host: /\Awww\.desisaga\.com\z/i) do
+    match "(*path)", via: %i[ get head ],
+          to: redirect(host: "desisaga.com", protocol: "https", status: 301)
   end
 
-  resource :session
+  resource :session, only: %i[ new create destroy ]
   get "login", to: "sessions#new", as: :login
   delete "logout", to: "sessions#destroy", as: :logout
-  resources :passwords, param: :token
+  resources :passwords, param: :token, only: %i[ new create edit update ]
 
   root "pages#home"
 
@@ -16,25 +16,21 @@ Rails.application.routes.draw do
 
   get "up" => "rails/health#show", as: :rails_health_check
 
-  resources :products, only: %i[index show], param: :slug
-  resource :cart, only: %i[show destroy]
-  resources :cart_items, only: %i[create update destroy]
+  resources :products, only: %i[ index show ], param: :slug
+  resource :cart, only: %i[ show destroy ]
+  resources :cart_items, only: %i[ create update destroy ]
   get "checkout", to: "checkouts#show"
   post "checkout", to: "checkouts#create"
   get "checkout/success", to: "checkouts#success", as: :checkout_success
-
-  post "basecamp/capture", to: "basecamp_callbacks#create"
-  get "basecamp/capture", to: "basecamp_callbacks#show"
 
   namespace :admin do
     root to: "products#index", as: :root
     resources :products
   end
 
-  # Blazer analytics — admin only (auth via blazer.yml before_action_method)
+  # Blazer analytics — admin only (auth via Authentication + blazer.yml before_action_method)
   mount Blazer::Engine, at: "/admin/blazer"
 
-  match "*unmatched", to: "application#not_found", via: :all, constraints: lambda { |req|
-    req.path.exclude? "rails/active_storage"
-  }
+  # Custom error pages via config.exceptions_app = self.routes
+  match "/404", to: "errors#not_found", via: :all
 end

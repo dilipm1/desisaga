@@ -14,14 +14,15 @@ module DesisagaRails
     # Please, add to the `ignore` list any other `lib` subdirectories that do
     # not contain `.rb` files, or that should not be reloaded or eager loaded.
     # Common ones are `templates`, `generators`, or `middleware`, for example.
-    config.autoload_lib(ignore: %w[assets tasks])
+    config.autoload_lib(ignore: %w[ assets tasks ])
 
-    # Configuration for the application, engines, and railties goes here.
-    #
-    # These settings can be overridden in specific environments using the files
-    # in config/environments, which are processed later.
-    #
-    # config.time_zone = "Central Time (US & Canada)"
-    # config.eager_load_paths << Rails.root.join("extras")
+    # Align Date.current / Time.current with Indian festival calendar & Blazer ("Mumbai")
+    config.time_zone = "Asia/Kolkata"
+
+    # Route 404 responses cleanly through ErrorsController instead of a catch-all auth-gated route
+    config.exceptions_app = self.routes
+
+    # ActiveStorage variants are unused; disable processor so image_processing/libvips stay omitted cleanly
+    config.active_storage.variant_processor = :disabled
   end
 end
