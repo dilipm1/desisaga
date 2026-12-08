@@ -1,10 +1,11 @@
 class Admin::ProductsController < Admin::BaseController
-  before_action :set_product, only: %i[show edit update destroy]
+  before_action :set_product, only: %i[ show edit update destroy ]
 
   def index
-    @pagy, @products = pagy(Product.order(:name), limit: 20, params: request.query_parameters)
-  rescue Pagy::OverflowError
-    @pagy, @products = pagy(Product.order(:name), limit: 20, page: 1, params: request.query_parameters)
+    page_num = [ params[:page].to_i, 1 ].max
+    @pagy, @products = pagy(Product.order(:name), limit: 20, page: page_num, params: {})
+  rescue Pagy::OverflowError, Pagy::VariableError
+    @pagy, @products = pagy(Product.order(:name), limit: 20, page: 1, params: {})
   end
 
   def show
@@ -18,17 +19,17 @@ class Admin::ProductsController < Admin::BaseController
   def create
     @product = Product.new(product_params)
     if @product.save
-      redirect_to admin_products_path, notice: "Product added."
+      redirect_to admin_products_path, notice: "Product added.", status: :see_other
     else
-      render :new, status: :unprocessable_entity
+      render :new, status: :unprocessable_content
     end
   end
 
   def update
     if @product.update(product_params)
-      redirect_to admin_products_path, notice: "Product updated."
+      redirect_to admin_products_path, notice: "Product updated.", status: :see_other
     else
-      render :edit, status: :unprocessable_entity
+      render :edit, status: :unprocessable_content
     end
   end
 
@@ -39,13 +40,15 @@ class Admin::ProductsController < Admin::BaseController
 
   private
     def set_product
-      @product = Product.find_by!(slug: params[:id])
+      @product = Product.find_by!(slug: params[:id].to_s)
+    rescue ActiveRecord::RecordNotFound
+      redirect_to admin_products_path, alert: "Product not found."
     end
 
     def product_params
-      params.require(:product).permit(
-        :name, :slug, :description, :price_in_rupees, :category, :region, :in_stock, :featured,
-        :images, :tags, :ritual_contents
-      )
+      params.expect(product: [
+        :name, :description, :price_in_rupees, :category, :region,
+        :in_stock, :featured, :images, :tags, :ritual_contents
+      ])
     end
 end

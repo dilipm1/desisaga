@@ -95,7 +95,7 @@ products = [
     tags: [ "ganesh chaturthi", "ganesh", "eco-friendly", "modak", "puja" ],
     ritual_contents: [ "eco-friendly Ganesh idol", "puja samagri", "modak ingredients", "durva grass", "red flowers", "aarti book" ]
   },
-  # === Regional Sankranti / Pongal variants (solar 270° — same transit, different hamper) ===
+  # === Regional Sankranti / Pongal variants ===
   {
     slug: "thai-pongal-harvest",
     name: "Thai Pongal Harvest Hamper (Tamil Nadu)",
@@ -103,7 +103,7 @@ products = [
     price: 259900,
     category: "Sankranti",
     region: "tamil-nadu",
-    images: ["/images/regions/thai-pongal-harvest.jpg"],
+    images: [ "/images/regions/thai-pongal-harvest.jpg" ],
     in_stock: true,
     featured: true,
     tags: [ "pongal", "thai pongal", "sankranti", "tamil", "harvest" ],
@@ -116,7 +116,7 @@ products = [
     price: 229900,
     category: "Sankranti",
     region: "gujarat",
-    images: ["/images/regions/uttarayan-kite-hamper.jpg"],
+    images: [ "/images/regions/uttarayan-kite-hamper.jpg" ],
     in_stock: true,
     featured: false,
     tags: [ "uttarayan", "sankranti", "gujarat", "kite", "til-gud" ],
@@ -129,7 +129,7 @@ products = [
     price: 199900,
     category: "Sankranti",
     region: "punjab",
-    images: ["/images/regions/maghi-lohri-hamper.jpg"],
+    images: [ "/images/regions/maghi-lohri-punjab-v2.jpg" ],
     in_stock: true,
     featured: false,
     tags: [ "maghi", "lohri", "sankranti", "punjab", "gur" ],
@@ -142,7 +142,7 @@ products = [
     price: 219900,
     category: "Sankranti",
     region: "karnataka",
-    images: ["/images/regions/sankranti-ellu-bella-karnataka.jpg"],
+    images: [ "/images/regions/ellu-bella-karnataka-v2.jpg" ],
     in_stock: true,
     featured: false,
     tags: [ "sankranti", "karnataka", "ellu bella", "kanuma", "mattu pongal", "cattle" ],
@@ -155,7 +155,7 @@ products = [
     price: 239900,
     category: "Sankranti",
     region: "andhra-pradesh",
-    images: ["/images/regions/sankranti-bhogi-andhra.jpg"],
+    images: [ "/images/regions/sankranti-bhogi-andhra.jpg" ],
     in_stock: true,
     featured: true,
     tags: [ "sankranti", "andhra", "bhogi", "gobbemmalu", "muggu", "haridasu", "ariselu" ],
@@ -168,13 +168,13 @@ products = [
     price: 239900,
     category: "Sankranti",
     region: "telangana",
-    images: ["/images/regions/sankranti-kanuma-telangana.jpg"],
+    images: [ "/images/regions/kanuma-sankranti-telangana-v2.jpg" ],
     in_stock: true,
     featured: true,
     tags: [ "sankranti", "telangana", "kanuma", "gobbemmalu", "gangireddu", "muggu" ],
     ritual_contents: [ "gobbemmalu", "muggu powder", "polelu", "sakinalu", "garelu", "sugarcane" ]
   },
-  # === Ugadi / Yugadi / Gudi Padwa variants (Chaitra Shukla Pratipada) ===
+  # === Ugadi / Yugadi / Gudi Padwa variants ===
   {
     slug: "yugadi-pachadi-karnataka",
     name: "Yugadi Pachadi Hamper (Karnataka)",
@@ -182,7 +182,7 @@ products = [
     price: 189900,
     category: "Ugadi",
     region: "karnataka",
-    images: ["/images/regions/yugadi-pachadi-karnataka.jpg"],
+    images: [ "/images/regions/yugadi-pachadi-karnataka.jpg" ],
     in_stock: true,
     featured: false,
     tags: [ "yugadi", "ugadi", "karnataka", "pachadi", "muggulu" ],
@@ -195,13 +195,13 @@ products = [
     price: 189900,
     category: "Ugadi",
     region: "maharashtra",
-    images: ["/images/regions/gudi-padwa-maharashtra.jpg"],
+    images: [ "/images/regions/gudi-padwa-maharashtra.jpg" ],
     in_stock: true,
     featured: true,
     tags: [ "gudi padwa", "ugadi", "maharashtra", "gudi", "shrikhand" ],
     ritual_contents: [ "gudi", "neem leaves", "shrikhand mix", "mango toran", "saree" ]
   },
-  # === Vaisakhi / Solar New Year variants (Mesha Sankranti Apr 14) ===
+  # === Vaisakhi / Solar New Year variants ===
   {
     slug: "vaisakhi-punjab-harvest",
     name: "Vaisakhi Harvest Hamper (Punjab)",
@@ -209,7 +209,7 @@ products = [
     price: 249900,
     category: "Vaisakhi",
     region: "punjab",
-    images: ["/images/regions/vaisakhi-punjab-harvest.jpg"],
+    images: [ "/images/regions/vaisakhi-punjab-v2.jpg" ],
     in_stock: true,
     featured: true,
     tags: [ "vaisakhi", "baisakhi", "punjab", "harvest" ],
@@ -222,7 +222,7 @@ products = [
     price: 199900,
     category: "Vaisakhi",
     region: "tamil-nadu",
-    images: ["/images/regions/puthandu-tamil-new-year.jpg"],
+    images: [ "/images/regions/puthandu-tamil-v2.jpg" ],
     in_stock: true,
     featured: false,
     tags: [ "puthandu", "tamil new year", "kolam", "mango" ],
@@ -235,7 +235,7 @@ products = [
     price: 239900,
     category: "Vaisakhi",
     region: "kerala",
-    images: ["/images/regions/vishu-kerala-kani.jpg"],
+    images: [ "/images/regions/vishu-kerala-v2.jpg" ],
     in_stock: true,
     featured: false,
     tags: [ "vishu", "kerala", "kani", "konna" ],
@@ -310,7 +310,7 @@ products = [
     price: 199900,
     category: "Chhath Puja",
     region: "bihar",
-    images: ["/images/regions/chhath-puja-bihar.jpg"],
+    images: [ "/images/regions/chhath-puja-bihar.jpg" ],
     in_stock: true,
     featured: false,
     tags: [ "chhath", "bihar", "thekua", "soop", "surya" ],
@@ -319,29 +319,46 @@ products = [
 ]
 
 products.each do |attrs|
-  Product.find_or_create_by!(slug: attrs[:slug]) do |product|
+  product = Product.find_or_initialize_by(slug: attrs[:slug])
+  if product.new_record?
     product.assign_attributes(attrs.merge(currency: "INR"))
+  else
+    # Refresh seeded image paths so replaced v2 regional images propagate idempotently
+    product.images = attrs[:images]
+  end
+  product.save!
+end
+
+admin_email = ENV.fetch("ADMIN_EMAIL", "admin@desisaga.com").strip.downcase
+admin = User.find_or_initialize_by(email_address: admin_email)
+admin.name ||= "Desi Saga Admin"
+admin.role = "admin"
+if admin.new_record?
+  admin.password = if Rails.env.production?
+    ENV.fetch("ADMIN_PASSWORD")
+  else
+    ENV["ADMIN_PASSWORD"].presence || SecureRandom.base58(20)
   end
 end
+admin.save!
 
-admin_email = ENV.fetch("ADMIN_EMAIL", "admin@desisaga.com")
-User.find_or_create_by!(email_address: admin_email) do |user|
-  user.name = "Desi Saga Admin"
-  user.role = "admin"
-  user.password = ENV.fetch("ADMIN_PASSWORD", "desisaga-admin-2026")
-end
+# ── Blazer starter queries (IST-aware, bot/login-noise excluded) ─────────────
+puts "Seeding Blazer analytics queries..." unless Rails.env.test?
 
-# ── Blazer starter queries ──────────────────────────────────────────────────
-puts "Seeding Blazer analytics queries..."
+bot_noise_filter = "(landing_page IS NULL OR (landing_page NOT LIKE '%/login%' AND landing_page NOT LIKE '%®ion%' AND landing_page NOT LIKE '%C2%AEion%'))"
 
 blazer_queries = [
   {
     name: "📈 Daily visits (last 30 days)",
-    description: "Unique visitors per day",
+    description: "Total visits and unique visitors per day (IST, excludes /login probes & crawl trap)",
     statement: <<~SQL
-      SELECT DATE(started_at) AS day, COUNT(*) AS visits
+      SELECT
+        DATE(started_at, '+5 hours', '+30 minutes') AS day,
+        COUNT(*) AS visits,
+        COUNT(DISTINCT visitor_token) AS unique_visitors
       FROM ahoy_visits
-      WHERE started_at >= DATE('now', '-30 days')
+      WHERE started_at >= datetime('now', '-30 days')
+        AND #{bot_noise_filter}
       GROUP BY day
       ORDER BY day DESC
     SQL
@@ -351,14 +368,16 @@ blazer_queries = [
     description: "product_viewed events sorted by count",
     statement: <<~SQL
       SELECT
+        json_extract(properties, '$.product_id') AS product_id,
         json_extract(properties, '$.name') AS product,
         json_extract(properties, '$.category') AS category,
         json_extract(properties, '$.region') AS region,
-        COUNT(*) AS views
+        COUNT(*) AS views,
+        COUNT(DISTINCT visit_id) AS unique_visits
       FROM ahoy_events
       WHERE name = 'product_viewed'
-        AND time >= DATE('now', '-30 days')
-      GROUP BY product, category, region
+        AND time >= datetime('now', '-30 days')
+      GROUP BY product_id, product, category, region
       ORDER BY views DESC
       LIMIT 20
     SQL
@@ -368,47 +387,52 @@ blazer_queries = [
     description: "Products added to cart most often",
     statement: <<~SQL
       SELECT
+        json_extract(properties, '$.product_id') AS product_id,
         json_extract(properties, '$.name') AS product,
         json_extract(properties, '$.category') AS category,
-        COUNT(*) AS add_to_cart_count
+        COUNT(*) AS add_to_cart_count,
+        COUNT(DISTINCT visit_id) AS unique_visits
       FROM ahoy_events
       WHERE name = 'add_to_cart'
-        AND time >= DATE('now', '-30 days')
-      GROUP BY product, category
+        AND time >= datetime('now', '-30 days')
+      GROUP BY product_id, product, category
       ORDER BY add_to_cart_count DESC
       LIMIT 20
     SQL
   },
   {
     name: "💰 Orders placed (last 30 days)",
-    description: "Demo checkout completions with subtotals",
+    description: "Demo checkout completions with subtotals (IST)",
     statement: <<~SQL
       SELECT
-        DATE(time) AS day,
+        DATE(time, '+5 hours', '+30 minutes') AS day,
         COUNT(*) AS orders,
-        SUM(json_extract(properties, '$.subtotal')) / 100.0 AS total_rupees
+        ROUND(COALESCE(SUM(CAST(json_extract(properties, '$.subtotal') AS REAL)), 0) / 100.0, 2) AS total_rupees
       FROM ahoy_events
       WHERE name = 'order_placed'
-        AND time >= DATE('now', '-30 days')
+        AND time >= datetime('now', '-30 days')
       GROUP BY day
       ORDER BY day DESC
     SQL
   },
   {
     name: "🔄 Funnel: view → cart → checkout → order",
-    description: "Conversion funnel counts (last 30 days)",
+    description: "Single-scan conversion funnel (events + unique visits, last 30 days)",
     statement: <<~SQL
-      SELECT
-        'product_viewed'   AS step, COUNT(*) AS count FROM ahoy_events WHERE name = 'product_viewed'   AND time >= DATE('now', '-30 days')
-      UNION ALL
-      SELECT
-        'add_to_cart'      AS step, COUNT(*) AS count FROM ahoy_events WHERE name = 'add_to_cart'      AND time >= DATE('now', '-30 days')
-      UNION ALL
-      SELECT
-        'checkout_started' AS step, COUNT(*) AS count FROM ahoy_events WHERE name = 'checkout_started' AND time >= DATE('now', '-30 days')
-      UNION ALL
-      SELECT
-        'order_placed'     AS step, COUNT(*) AS count FROM ahoy_events WHERE name = 'order_placed'     AND time >= DATE('now', '-30 days')
+      WITH steps(step, ord) AS (
+        VALUES ('product_viewed', 1), ('add_to_cart', 2), ('checkout_started', 3), ('order_placed', 4)
+      ),
+      counts AS (
+        SELECT name, COUNT(*) AS events, COUNT(DISTINCT visit_id) AS unique_visits
+        FROM ahoy_events
+        WHERE name IN ('product_viewed', 'add_to_cart', 'checkout_started', 'order_placed')
+          AND time >= datetime('now', '-30 days')
+        GROUP BY name
+      )
+      SELECT s.step, COALESCE(c.events, 0) AS events, COALESCE(c.unique_visits, 0) AS unique_visits
+      FROM steps s
+      LEFT JOIN counts c ON c.name = s.step
+      ORDER BY s.ord
     SQL
   },
   {
@@ -421,7 +445,7 @@ blazer_queries = [
         COUNT(*) AS count
       FROM ahoy_events
       WHERE name IN ('product_viewed', 'add_to_cart')
-        AND time >= DATE('now', '-30 days')
+        AND time >= datetime('now', '-30 days')
         AND json_extract(properties, '$.category') IS NOT NULL
       GROUP BY category, event
       ORDER BY count DESC
@@ -429,25 +453,29 @@ blazer_queries = [
   },
   {
     name: "🌍 Traffic by device type (last 30 days)",
-    description: "Desktop vs mobile split",
+    description: "Desktop vs mobile split (excludes /login probes & crawl trap)",
     statement: <<~SQL
       SELECT device_type, COUNT(*) AS visits
       FROM ahoy_visits
-      WHERE started_at >= DATE('now', '-30 days')
+      WHERE started_at >= datetime('now', '-30 days')
         AND device_type IS NOT NULL
+        AND #{bot_noise_filter}
       GROUP BY device_type
       ORDER BY visits DESC
     SQL
   },
   {
     name: "🔗 Top referrers (last 30 days)",
-    description: "Where visitors are coming from",
+    description: "External referring domains (excludes self-referrals & /login probes)",
     statement: <<~SQL
-      SELECT referrer, COUNT(*) AS visits
+      SELECT
+        COALESCE(NULLIF(referring_domain, ''), referrer) AS source,
+        COUNT(*) AS visits
       FROM ahoy_visits
-      WHERE started_at >= DATE('now', '-30 days')
-        AND referrer IS NOT NULL AND referrer != ''
-      GROUP BY referrer
+      WHERE started_at >= datetime('now', '-30 days')
+        AND (referring_domain IS NOT NULL AND referring_domain != '' AND referring_domain NOT LIKE '%desisaga.com')
+        AND #{bot_noise_filter}
+      GROUP BY source
       ORDER BY visits DESC
       LIMIT 20
     SQL
@@ -455,11 +483,14 @@ blazer_queries = [
 ]
 
 blazer_queries.each do |attrs|
-  Blazer::Query.find_or_create_by!(name: attrs[:name]) do |q|
-    q.statement   = attrs[:statement]
-    q.description = attrs[:description]
-    q.data_source = "main"
-  end
+  query = Blazer::Query.find_or_initialize_by(name: attrs[:name])
+  query.assign_attributes(
+    statement: attrs[:statement],
+    description: attrs[:description],
+    data_source: "main",
+    creator_id: query.creator_id || admin.id
+  )
+  query.save!
 end
 
-puts "Blazer queries seeded: #{Blazer::Query.count} total"
+puts "Blazer queries seeded: #{Blazer::Query.count} total" unless Rails.env.test?
