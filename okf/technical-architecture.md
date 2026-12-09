@@ -69,17 +69,9 @@ desisaga.com → kamal-proxy → Thruster → Puma (Hotwire Importmap + Tailwind
   └── lib/panchang_calculator.rb + lib/festivals.rb (Option B, Asia/Kolkata TZ)
 ```
 
-**Host capacity — measured 2026-12-09** on `ubuntu-4gb-nbg1-2` (Hetzner CX23 nbg1,
-38 GB disk / 3.7 GiB RAM, no swap): **11 GB used (30%, 26 GB free)** after the 1.81 GB
-image reclaim. `desisaga-web` sits at 965 MiB RSS (`WEB_CONCURRENCY: 1` queued for next
-deploy to cut ~300–450 MiB); `meetings.desisaga.com` (Nextcloud 35 + Talk + MariaDB)
-uses ~4.0 GB disk and 432 MiB RSS. Full audit: `docs/audits/2026-12-09-full-code-and-infra-audit.md`.
+**Host capacity — measured 2026-12-09 (post-deploy `69367ce` + kernel `7.0.0-48-generic`)** on `ubuntu-4gb-nbg1-2` (Hetzner CX23 nbg1, 38 GB disk / 3.7 GiB RAM, 0 swap): **`8.5 GB` used (24%, `28 GB` free)** after the 1.81 GB `nextcloud:28-apache` reclaim, `journald` `500M` cap (`2.0 GB → 209 MB`), `/etc/docker/daemon.json` (`10m×3`), and Kamal `retain_containers: 2`. Host RAM dropped to **`1.0 / 3.7 GiB` (`2.7 GiB` available)**: `desisaga-web` sits at **`249.2 MiB` RSS** (`WEB_CONCURRENCY: 1`, down from `965 MiB`), `meetings.desisaga.com` uses `244.6 MiB` (`nextcloud-app-1` `105.1 MiB` + `nextcloud-db-1` `139.5 MiB`), and `kamal-proxy` uses `22.2 MiB`. Full audit: `docs/audits/2026-12-09-full-code-and-infra-audit.md`.
 
-**Perceived latency — measured 2026-12-05:** the app is fast (server TTFB 22–32 ms,
-`Completed 200 OK in 4–17 ms`), but clients sit **164 ms** RTT from Nuremberg with no
-CDN, so first byte arrives at ~490 ms (TCP + TLS + request) and a full page at ~0.8 s.
-Assets also ship uncompressed (Turbo 105 KB + stimulus 46 KB + CSS 54 KB, no `.gz`).
-Fixes and the rest of the audit: `docs/performance-audit-2026-12-05.md`.
+**Perceived latency & compression — updated 2026-12-09:** The app renders in `4–20 ms`, and static text assets are now precompressed (`gzip -9 -k`; Tailwind CSS dropped `53.6 KB → 9.7 KB`, -82%). `kamal-proxy` `--forward-headers` and Cloudflare `trusted_proxies` are live in `69367ce`; remaining latency reduction (`164 ms → ~25 ms` RTT from India) awaits manual Namecheap → Cloudflare DNS cutover (Gate B1). Consolidated remaining ops & architecture items: [`AGENTS.md`](../AGENTS.md).
 
 Problems vs Basecamp purity:
 - No `Recordings` abstraction — `Product` is bespoke, can't add `Article`, `Review`, `QnA` without new tables/controllers. No tree, no immutable versioning.

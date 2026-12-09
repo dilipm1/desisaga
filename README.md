@@ -87,9 +87,8 @@ desisaga/
 | **EPIC-5** | Admin & Inventory Control | Full inventory CRUD, region management, role-based auth | Shipped |
 | **EPIC-6** | Customer Experience & Trust | Ritual details, cultural curation, responsiveness, performance audits | In Progress |
 
-### 3. Contract-First Development (`specs/openapi.yaml`)
-- Every endpoint, parameter, response schema, and error condition is specified upfront.
-- Decouples frontend and backend delivery, eliminates integration drift, and allows automated mock generation.
+### 3. Contract-First Specs (Archived Pre-Rails Draft in `specs/`)
+- `specs/openapi.yaml` is retained as historical reference from the initial Next.js API draft; authoritative Rails 8.1 Hotwire routes live in `config/routes.rb` (see `specs/README.md`).
 
 ### 4. Architecture Decision Records (ADRs)
 Documented trade-offs balancing speed-to-market, operational complexity, and unit economics:
@@ -114,20 +113,20 @@ This project was developed using the **PROMPT → CONTEXT → LOOP → GRAPH →
 
 ## 🛠️ Technology Stack & Architecture
 
-- **Backend**: Ruby on Rails 8.1 (Ruby 4.0.6) — Majestic Monolith
+- **Backend**: Ruby on Rails `8.1.4.1` (Ruby `4.0.10` + PRISM) — Majestic Monolith
 - **Frontend**: Hotwire (Turbo Drive / Turbo Frames + Stimulus.js) via Importmap (**Zero Node.js dependency**)
 - **Styling**: Tailwind CSS v4 (Custom "Night of the Celebration" Indian ritual design system)
-- **Database & Cache**: SQLite (Solid Cache / Solid Queue / Solid Cable)
+- **Database & Cache**: SQLite (Solid Cache / Solid Queue / Solid Cable) + Ahoy analytics + read-only Blazer BI (`/admin/blazer`)
 - **Pagination**: Pagy 9.4 (high-performance lightweight pagination)
-- **Astronomical Engine**: Custom Ruby Vedic Panchang Engine (Lahiri ayanamsa, regional aliases)
-- **Deployment & DevOps**: Kamal 2, Docker, Hetzner CX23 (`nbg1`), Cloudflare (SSL/CDN, apex 301 redirection)
+- **Astronomical Engine**: Custom Ruby Vedic Panchang Engine (2026–2030 Lahiri table, `Asia/Kolkata`, regional variants)
+- **Deployment & DevOps**: Kamal 2.12, Docker (`678 MB`, precompressed `gzip -9` assets), Hetzner CX23 (`nbg1`, kernel `7.0.0-48-generic`), Cloudflare-ready (`forward_headers: true` + `trusted_proxies`)
 
 ---
 
 ## 🚀 Quickstart & Local Development
 
 ### Prerequisites
-- Ruby 4.0.6 (managed via `mise` or `rbenv`)
+- Ruby `4.0.10` (managed via `mise` via `.mise.toml` / `.ruby-version`)
 - SQLite 3
 
 ### Setup & Run
@@ -136,10 +135,13 @@ This project was developed using the **PROMPT → CONTEXT → LOOP → GRAPH →
 git clone https://github.com/dilipm1/desisaga.git
 cd desisaga
 
+# Copy env template & set ADMIN_PASSWORD (min 12 chars)
+cp .env.example .env
+
 # Run automated setup (installs gems, sets up database)
 bin/setup
 
-# Seed sample data (23 hampers: 8 base + 15 regional variants + admin credentials)
+# Seed sample data (25 hampers + admin user + 8 IST Blazer queries)
 bin/rails db:seed
 
 # Start the local development server
@@ -150,28 +152,29 @@ Visit `http://localhost:3000` in your browser.
 
 ### Test Suite & Code Quality
 ```bash
-# Run unit & integration tests
+# Run full suite (57 tests, 468 assertions)
 bin/rails test
 
-# Run security scanner
-bin/brakeman
+# Run security & dependency scans (0 warnings, 0 CVEs)
+bin/brakeman --no-pager --exit-on-warn --exit-on-error
+bin/bundler-audit check
+bin/importmap audit
 
-# Run style linter
+# Run style linter (0 offenses)
 bin/rubocop
 ```
 
 ### Admin Access (Local)
 - **URL**: `http://localhost:3000/login`
-- **Default Email**: `admin@desisaga.com`
-- **Default Password**: `desisaga-admin-2026`
+- **Email / Password**: Configured via `ADMIN_EMAIL` (default `admin@desisaga.com`) and `ADMIN_PASSWORD` in `.env` (never hardcoded; production fails fast if unset on initial bootstrap).
 
 ---
 
 ## 🌐 Production & Infrastructure
 
-- **Live URL**: [https://desisaga.com](https://desisaga.com) (Canonical apex domain, `www` automatically 301-redirected)
-- **Host**: Hetzner CX23 Nuremberg (`nbg1`) running Kamal with Puma 8.1.3
-- **Security**: 0 Brakeman vulnerabilities, rate-limited auth sessions, encrypted credentials.
+- **Live URL**: [https://desisaga.com](https://desisaga.com) (Canonical apex domain, `www` 301-redirected preserving path & query string)
+- **Host**: Hetzner CX23 Nuremberg (`nbg1`, `2.28.69.167`) running Kamal 2.12 + Puma `8.2.0` (`WEB_CONCURRENCY: 1`, `~249 MiB` RSS)
+- **Security**: 0 Brakeman warnings, 0 Bundler Audit CVEs, 0 RuboCop offenses, CSP report-only enabled, rate-limited auth sessions, read-only Blazer SQLite, encrypted credentials.
 
 ---
 

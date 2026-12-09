@@ -1,5 +1,17 @@
 # Performance audit — 2026-12-05
 
+> **Status Update (2026-12-09 — Post-Deploy `69367ce`):**
+> - **A1 (Delete `nextcloud:28-apache`):** ✅ Done 2026-12-05 (`1.81 GB` freed).
+> - **A2 (`journald` `500M` cap + Docker log rotation):** ✅ Live 2026-12-09 (`2.0 GB → 209 MB`, root disk `8.5 / 38 GB`, 24%).
+> - **B1 (Cloudflare CDN):** ⏳ Server prerequisites (`forward_headers: true` + `trusted_proxies`) **live** in `69367ce`; ready for manual Namecheap → Cloudflare DNS cutover (SSL Full Strict).
+> - **B2 (Precompressed assets):** ✅ Live 2026-12-09 (`gzip -9 -k`; Tailwind CSS `53.6 KB → 9.7 KB`, -82%).
+> - **B3 (`fail2ban` + UFW + SSH hardening):** ⏸️ Parked (deferred by user 2026-12-09; kernel upgraded & rebooted to `7.0.0-48-generic`).
+> - **B4 (Nextcloud weight):** ⏳ Accepted (covered by B1 Cloudflare).
+> - **B5 (`robots.txt` + canonical + Meta `®ion=` 301 trap fix):** ✅ Live 2026-12-09.
+> - **B6 (SMTP port 587 relay):** ⏸️ Parked (Rails mailer ready in `production.rb`).
+> - **B7 (Ahoy hygiene + 404 fix + 90d retention + IST Blazer SQL):** ✅ Live 2026-12-09.
+> - **Full consolidated remaining tracker:** See [`AGENTS.md`](../AGENTS.md) → *Next Steps*.
+
 **Trigger:** "The server seems to be slow."
 **Verdict:** the server is *not* slow. Application work is 4–20 ms per request.
 What feels slow is **network distance** (164 ms RTT to Nuremberg, no CDN) plus a

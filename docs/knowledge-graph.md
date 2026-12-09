@@ -12,17 +12,19 @@ lib/panchang_calculator.rb ─→ data/festivals_generated_2026_2030.json (Optio
 lib/festivals.rb ──→ PanchangCalculator (delegates + region alias)               │ state: Festival structs, days_left, next_festival
 app/controllers/pages_controller.rb ─→ Festivals.next_festival + featured        │ state: hero countdown + year calendar (14 bases)
 app/views/shared/_year_calendar.html.erb ─→ Festivals.build_dated_for(year)     │ state: dated cards + variant badges
-app/views/pages/home.html.erb ─→ _festival_hero_image (per-category Pexels map) │ state: next_festival.category → hero image
-app/controllers/products_controller.rb ─→ Product scopes + Pagy (12)             │ state: filtered grid, preserved params
+app/views/pages/home.html.erb ─→ _festival_hero_image ─→ FestivalImagesHelper    │ state: next_festival.category → memoized YAML map
+app/controllers/products_controller.rb ─→ Product scopes + Pagy (12) + 301 trap  │ state: filtered grid, allowlisted params, Meta ®ion= redirect
+app/controllers/errors_controller.rb ─→ config.exceptions_app (/404)             │ state: unauth branded 404 (excluded from Ahoy)
 app/views/shared/_product_card.html.erb ─→ ApplicationHelper#category_badge_class│ state: category → badge style + featured badge
-app/controllers/carts_controller.rb + cart_items_controller.rb ─→ session[:cart] │ state: cart_items + cart_subtotal + shipping_for
+app/controllers/carts_controller.rb + cart_items_controller.rb ─→ session[:cart] │ state: memoized batch cart_items + cart_subtotal + shipping_for
 app/controllers/checkouts_controller.rb ─→ session[:cart] → checkout/success     │ state: demo order (clears cart, no Stripe yet)
-app/controllers/sessions_controller.rb + app/models/session.rb ─→ users table    │ state: bcrypt session cookie
-app/controllers/admin/products_controller.rb ─→ Product CRUD + Pagy (20)         │ state: inventory grid, region select
-app/helpers/application_helper.rb ─→ format_price (paise→₹), category_emoji/badge │ state: price/category display
-app/helpers/icons_helper.rb ─→ inline lucide SVGs                                │ state: no icon gem
-config/routes.rb ──→ constraints(host: /\Awww\./) → 301 → apex                   │ state: www→apex redirect (path preserved)
-config/deploy.yml ─→ kamal-proxy hosts [apex, www] + SAN cert                   │ state: TLS + proxy routing
+app/controllers/sessions_controller.rb + app/models/session.rb ─→ users table    │ state: bcrypt session cookie (14d SESSION_TTL, reset_session)
+app/controllers/admin/products_controller.rb ─→ Product CRUD + Pagy (20)         │ state: inventory grid, region select (role-only admin?)
+config/blazer.yml + config/initializers/ahoy.rb ─→ /admin/blazer (read-only)     │ state: IST analytics, bot-excluded, 90d retention (recurring.yml)
+app/helpers/application_helper.rb ─→ format_price (paise→₹), format_region       │ state: price/category/region display (zero .html_safe)
+app/helpers/icons_helper.rb ─→ inline lucide SVGs (tag.svg **attrs)              │ state: no icon gem
+config/routes.rb ──→ constraints(host: /\Awww\./) → 301 → apex                   │ state: www→apex redirect (path + query string preserved)
+config/deploy.yml ─→ kamal-proxy hosts [apex, www] + --forward-headers + SAN cert│ state: TLS, Cloudflare trusted_proxies, WEB_CONCURRENCY=1
 ```
 
 ## Graph Representation

@@ -5,6 +5,11 @@
 **Production Target:** Hetzner CX23 `nbg1` (`ubuntu-4gb-nbg1-2`, `2.28.69.167`) serving `desisaga.com`, `www.desisaga.com`, and `meetings.desisaga.com` (Nextcloud 35 + Talk + MariaDB 10.11)  
 **Mode:** Strictly read-only audit (zero application code edits, zero production mutations; ephemeral local Rails & Docker test containers torn down cleanly after verification)
 
+> **Post-Audit Remediation & Live Deploy Update (2026-12-09 — Live @ `69367ce`):**  
+> All 6 Code Optimization Waves (`a7c7147..69367ce`) were implemented, verified under Ruby `4.0.10` / Rails `8.1.4.1` (**0 CVEs, 0 Brakeman warnings, 0 RuboCop offenses, 57 tests / 468 assertions green**), and **deployed live to `https://desisaga.com`** alongside approved Hetzner host maintenance (`journald` `500M` cap → `209 MB`, `/etc/docker/daemon.json` `10m×3`, 52 Ubuntu updates + kernel **`7.0.0-48-generic`** reboot, confirmed 0 FreshRSS traces on host). Post-deploy live metrics: `desisaga-web` RSS **`965 → 249.2 MiB` (-74%)**, host RAM **`1.0 / 3.7 GiB` (`2.7 GiB` avail)**, disk **`8.5 / 38 GB` (24%, 28 GB free)**, Tailwind CSS **`9.7 KB` gzipped (-82%)**.
+> - **Resolved & Live:** `AUD-001`–`AUD-008`, `AUD-010`, `AUD-012`–`AUD-026`, `AUD-029`–`AUD-030`, kernel/`journald`/Docker-log parts of `AUD-009`, and server-side Cloudflare prerequisites of `AUD-028`.
+> - **Remaining / Parked (Consolidated in [`AGENTS.md`](../../AGENTS.md)):** Manual Cloudflare B1 DNS cutover & removing dangling `myrss.desisaga.com` A record + DMARC/CAA (`AUD-028`); parked host ops — off-site backups, UFW/`fail2ban`/SSH hardening, optional swap (`AUD-009`), SMTP port 587 relay (`AUD-011`); and Nextcloud app-level items (`AUD-027`).
+
 ---
 
 ## 1. Executive Summary & Health Scorecard

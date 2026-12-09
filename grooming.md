@@ -4,12 +4,13 @@
 
 ## Current State Analysis
 
-**Production Status:**
-- ✅ **Live at `https://desisaga.com`** with working www→apex 301 redirect (c697411)
-- ✅ **15 stories shipped** (EPIC-1,2,4) - Core marketplace functionality
-- ✅ **7 gray stories** (EPIC-3,5) - Stripe & Admin features (stubs only per 2026-09-01 PO)
-- ✅ **5 backlog stories** (EPIC-6) - Majestic Monolith tech stack + DS-102 price slider
-- ✅ **All tests passing** (12/48 green), `brakeman` 0, `rubocop` 0
+**Production Status (Updated 2026-12-09 — Live @ `69367ce`):**
+- ✅ **Live at `https://desisaga.com`** with query-preserving www→apex 301 redirect, Ruby `4.0.10`, Rails `8.1.4.1`, Puma `8.2.0` (`249.2 MiB` RSS on Hetzner CX23 kernel `7.0.0-48-generic`)
+- ✅ **25 hampers seeded** (6 regional photos upgraded to bespoke `-v2.jpg`, `52 MB → 2.27 MB`); 2026–2030 Panchang verified (`Asia/Kolkata`)
+- ✅ **15 stories shipped** (EPIC-1,2,4) + **2026-12-09 6-Wave security/performance hardening live** (0 CVEs, 0 Brakeman, 0 RuboCop, **57 tests / 468 assertions green**)
+- ✅ **7 gray stories** (EPIC-3,5) - Stripe & Admin order features (stubs only per PO)
+- ✅ **5 backlog stories** (EPIC-6 DS-601–604 + DS-102 price slider) — `DS-601a` schema skeleton (`buckets`, `recordings`, `product_recordables`) hardened in `20261209000001` (unique slug dropped for immutable versioning)
+- 📌 **Remaining ops & product items consolidated in [`AGENTS.md`](AGENTS.md) → Next Steps**
 
 **Backlog Health (v1.1.1):**
 - **EPIC-1 (Must)**: 5/5 shipped, 1 backlog (DS-102 price slider) — `hill: shipped`

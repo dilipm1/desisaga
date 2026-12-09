@@ -50,7 +50,12 @@ Festival image is a **recordable** property — same lifecycle as product: creat
 - **Keep CDN only**: cheap but no ownership, hotlink risk, no variant hero, no versioning.
 - **Immediate S3**: overkill for MVP, adds egress cost; local → S3 later is one-line.
 
-### Next steps
-1. Fix now (done) → redeploy.
-2. Groom DS-107 `FestivalImages` into EPIC-2 (ritual accuracy) or EPIC-6 (recordable).
-3. When prioritized: `active_storage:install` + admin upload + `primary_image` branch + migrate rake.
+### Update (2026-12-09 — Deployed Live @ `69367ce`)
+- **Fixed `FestivalImagesHelper` & memoized `Product#primary_image`**: Fixed the `self.class` bug in `app/helpers/festival_images_helper.rb` and eliminated per-call YAML reads.
+- **Replaced 6 corrupt/mismatched/copyrighted regional photos & compressed all 12**: Deleted the corrupt 7.2 MB PDF (`sankranti-ellu-bella-karnataka.jpg`, which was causing live HTTP 500s) and 5 mismatched/watermarked photos, replaced them with 6 bespoke festive artworks (`-v2.jpg`), and compressed `public/images/regions/` from **`52.0 MB → 2.27 MB` (-95.6%)** (`max 1200px`, JPEG q=80, EXIF stripped).
+- **Removed unused `image_processing` / `libvips`** (patched 2 Critical CVEs and shrank Docker image `1.07 GB → 678 MB`) and set `config.active_storage.variant_processor = :disabled` until ActiveStorage uploads are prioritized below.
+
+## Next steps
+1. Fix now (done — shipped 2026-09-02 & overhauled 2026-12-09).
+2. Groom DS-107 `FestivalImages` into EPIC-2 (ritual accuracy) or EPIC-6 (recordable) — consolidated in [`AGENTS.md`](../../AGENTS.md).
+3. When prioritized: re-enable `image_processing` / ActiveStorage + admin upload + `primary_image` branch + migrate rake.

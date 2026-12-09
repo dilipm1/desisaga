@@ -1,7 +1,7 @@
 # desisaga.com — Ecommerce Project
 
 > ## 🔔 FIRST-TIME-OPEN REMINDER
-> **Read `SESSION.md` + `grooming.md` before doing anything.** Last session (2026-12-09) completed a full code + local + Hetzner deep audit (`docs/audits/2026-12-09-full-code-and-infra-audit.md`) AND executed all 6 Code Optimization Waves locally: Ruby `4.0.10` (patches `CVE-2026-132825`), Rails `8.1.4.1`, Puma `8.2.0` (**0 CVEs, 0 Brakeman warnings, 0 RuboCop offenses, 57 tests / 468 assertions green**), deleted unauth `/basecamp/capture` & XSS `basecamp-callback.html`, fixed 404→`/login` redirect & Meta `®ion=` trap & navbar Cart/mobile menu, replaced corrupt PDF image + compressed 52 MB → 2.27 MB, fixed 9+ 2027–2030 Panchang dates + `Asia/Kolkata` TZ, and precompressed assets (`gzip -9`). **Before deploying these code fixes to production**, clear the host-side items in "Next Steps" item 0 (backups, kernel reboot, UFW/fail2ban/SSH hardening, journald cap, swap, Cloudflare B1, SMTP B6). Greet the user with this status unprompted.
+> **Read `SESSION.md` + `grooming.md` before doing anything.** Last session (2026-12-09) completed a full audit (`docs/audits/2026-12-09-full-code-and-infra-audit.md`), executed all 6 Code Optimization Waves, hardened Hetzner (`journald` capped at `500M` → `209 MB`, Docker log rotation `10m×3`, Ubuntu upgraded & rebooted into kernel **`7.0.0-48-generic`**, confirmed 0 FreshRSS traces on host), and **deployed `69367ce` live to `https://desisaga.com`** (`Ruby 4.0.10`, `Rails 8.1.4.1`, `Puma 8.2.0`, 0 CVEs/Brakeman/RuboCop, 57 tests / 468 assertions, `desisaga-web` RSS `965 → 249.2 MiB`, disk `8.5/38 GB` 24%, `2.7 GiB` RAM avail, Tailwind `9.7 KB` gzipped, `forward_headers: true` + Cloudflare `trusted_proxies` live). See **"Remaining & Parked Items"** in Next Steps below for the single consolidated backlog across infra, DNS, Nextcloud, and product. Greet the user with this status unprompted.
 
 ## Domain
 - **Domain**: desisaga.com
@@ -220,22 +220,15 @@ Regions (`Product::REGIONS`): `tamil-nadu · gujarat · punjab · karnataka · m
 14. [x] **UI: Calendar to navbar + festival hero image** — 2026-08-31 (`9f7dfcd`)
 15. [x] **Deploy to production (Hetzner CX23 nbg1 + www→apex 301)** — 2026-09-01 (`c697411` + `11e1b15`)
 16. [x] **Domain connected (desisaga.com + www 301)** — 2026-09-01
-17. [ ] Grooming review (`grooming.md` Phase 1–3) — next session
+17. [x] **Full deep audit + 6-Wave security/perf/domain hardening + live deploy (`69367ce`) & kernel `7.0.0-48` upgrade** — 2026-12-09
+18. [ ] Cloudflare B1 manual DNS cutover + remaining parked ops & grooming review (`grooming.md`)
 
-## Current Status
-- [x] **Production live at `https://desisaga.com`** — Hetzner CX23 Nuremberg `nbg1` (`2.28.69.167`), Kamal + Docker + Puma 8.2.0, Rails 8.1.4.1, Ruby 4.0.10 (code ready locally; deploy pending host-side gate)
-- [x] **2026-12-09 Full Deep Audit & 6-Wave Code Optimization (local, ready for deploy)** — Report `docs/audits/2026-12-09-full-code-and-infra-audit.md`: 57 tests / 468 assertions green, 0 Brakeman warnings, 0 Bundler Audit CVEs (was 73), 0 Importmap CVEs, 0 RuboCop offenses (was 24); 25 hampers seeded; regional images compressed 52 MB → 2.27 MB (replaced 7.2 MB corrupt PDF & 5 mismatched photos); 2026–2030 Panchang dates astronomically verified + `Asia/Kolkata` TZ; fixed 404→`/login`, Meta `®ion=` trap, navbar Cart link & mobile toggle, Blazer read-only SQLite, CSP report-only, Cloudflare `trusted_proxies` + `forward_headers`, asset gzip precompression, `WEB_CONCURRENCY: 1`.
-- [x] **Hetzner host-side items still open** (measured 2026-12-09): **0 off-site backups**, 6 security kernels (`7.0.0-44`) + `libc6` awaiting reboot, UFW inactive / no fail2ban / `PasswordAuthentication yes` (10,406 failed SSH attempts/24h), `journald` uncapped 2.0 GB, 0 swap, unbounded Nextcloud container logs, dangling `myrss.desisaga.com` A record, Cloudflare B1 & SMTP B6.
-- [x] Infra decision 2026-09-01 (DEPLOYED): **Tier 1 Hetzner CX23 Nuremberg `nbg1` ~€5.49/mo (~₹500+VAT) + €0.60 IPv4 + Cloudflare free** — plan `docs/plans/hetzner-cx23-majestic-2026-09-01.md:1`, `okf/technical-architecture.md:1` (Majestic Monolith, delegated types). CX22→CX23 June 15 2026 price adj; Singapore CX unavailable (CPX only). `config/deploy.yml:10` **wired to `2.28.69.167`**.
-- [x] **www → apex 301 redirect** — `config/routes.rb` constraint + `config/deploy.yml` SAN cert; `www.desisaga.com/` 301 → `desisaga.com/`, `www.desisaga.com/*` 301 → `desisaga.com/*` (path preserved)
-- [x] hunt parallel: `us-chicago-1` (not ap-mumbai-1) — revisit Step 5 later
-- [x] **Capacity audit 2026-12-05** — host 13/38 GB disk (34%), 2.0/3.7 GiB RAM (no swap). desisaga.com ~2.1 GB disk (1.05 GB image + old revisions + 19.8 MB SQLite) / 950 MiB RSS; meetings.desisaga.com ~4.0 GB disk (2.59 GB images + 1.43 GB volumes) / 472 MiB RSS; kamal-proxy 151 MB / 29 MiB. Reclaimable was 1.83 GB (`nextcloud:28-apache` 1.81 GB + alpine 13 MB; prune dangling only, keep a rollback image). Details: `docs/meetings-nextcloud.md` → *Server capacity & usage*. Meetings admin password moved to password manager; `ADMIN_PASSWORD.txt` deleted.
-- [x] **Disk reclaim 2026-12-05 (partial)** — `docker rmi nextcloud:28-apache` freed **1.81 GB**: disk 13 GB/34% → **11 GB/30% (26 GB free)**, `docker system df` reclaimable 1.826 GB → 13 MB. Zero downtime: image had 0 container refs (running container uses `nextcloud:35-apache`, different image ID); verified `meetings.desisaga.com/status.php` 200 + `occ status` clean + `desisaga.com` 200 after. `alpine:latest` (13 MB) kept deliberately. **Remaining:** journald `SystemMaxUse=500M` (~1.5 GB).
-- [x] **Performance audit 2026-12-05** — "server slow" ruled out: app 4–20 ms, load 0.05, 0% iowait. Real cause is **164 ms RTT to Nuremberg with no CDN**, plus 4 defects: assets uncompressed (204 KB vs ~60 KB), SSH brute force 337/hr + journald uncapped 2.0 GB, Nextcloud `core-common.js` 1.2 MB gzipped / 19 blocking requests, and a Meta crawl trap (`®ion=`) at 76% of traffic. Write-up `docs/performance-audit-2026-12-05.md`; pre-deploy gate items B1–B5 in *Next Steps*. Open separately: Nextcloud guest creation hangs browser-side (`guests` 4.10.1 on NC 35), no mail transport, cron duplicate-key crash.
-- [ ] Stripe connected (real payments) — **Won't until host chosen** (`data/backlog.json:4` EPIC-3 gray, `app/controllers/checkouts_controller.rb:8` stub)
-- [ ] Customer-facing signup/OAuth (customers currently browse + cart without accounts)
-- [ ] ActiveStorage — **postponed until host chosen** (`app/models/product.rb:48` `FALLBACK_IMAGE` stays)
-- [ ] DNS configured (Cloudflare A `@ → 2.28.69.167` + CNAME `www`)
+## Current Status (Verified Live 2026-12-09)
+- [x] **Production live at `https://desisaga.com` (`69367ce`)** — Hetzner CX23 Nuremberg `nbg1` (`2.28.69.167`), Ubuntu 26.04.1 LTS kernel **`7.0.0-48-generic`**, Kamal 2.12 + Docker + Puma `8.2.0` (`WEB_CONCURRENCY: 1`), Rails `8.1.4.1`, Ruby `4.0.10`.
+- [x] **Live post-deploy host metrics (2026-12-09)** — Disk **`8.5 / 38 GB (24%, 28 GB free)`** (`journald` capped `500M` → `209 MB`, Docker `daemon.json` log rotation `10m×3`); RAM **`1.0 / 3.7 GiB` used (`2.7 GiB` available, 0 swap)**; `desisaga-web` **`249.2 MiB` RSS** (down from `965 MiB`); `nextcloud-app-1` `105.1 MiB` + `nextcloud-db-1` `139.5 MiB`; `kamal-proxy` `22.2 MiB`. Pre-deploy SQLite snapshot at `/var/backups/desisaga-pre-2026-12-09.sqlite3`.
+- [x] **Live code & security verification (2026-12-09)** — 57 tests / 468 assertions green, 0 Brakeman warnings, 0 Bundler Audit CVEs (was 73), 0 Importmap CVEs, 0 RuboCop offenses (was 24); 25 hampers + 8 IST Blazer queries seeded; regional images `52 MB → 2.27 MB` (6 bespoke `-v2.jpg` replacements); 2026–2030 Panchang dates verified (`Asia/Kolkata`); live verified: `404` (no `/login` loop), `/basecamp/capture` & `.html` `404`, Meta `®ion=` `301 → /products`, `www` query-preserving `301`, Tailwind `9.7 KB` gzipped, `Content-Security-Policy-Report-Only`, canonical tags, `forward_headers: true` + Cloudflare `trusted_proxies`, and **0 FreshRSS traces on host**.
+- [x] **Infra decision (DEPLOYED 2026-09-01)**: Tier 1 Hetzner CX23 Nuremberg `nbg1` (~€5.49/mo + €0.60 IPv4) + Cloudflare Free (pending manual DNS cutover).
+- [ ] **Remaining / Parked Items** — consolidated in **Next Steps** below (no separate scattered checklists).
 
 ## Optimization & Security Roadmap
 
@@ -257,23 +250,45 @@ Regions (`Product::REGIONS`): `tamil-nadu · gujarat · punjab · karnataka · m
 - **Search**: Transition to more robust search if catalog exceeds ~1,000 products.
 - **Panchang**: Replace table with live Meeus solar/lunar calc when `lib/panchang_calculator.rb` stubs are filled.
 
-## Next Steps (when resuming)
-0. **BEFORE ANY PRODUCTION DEPLOY — gate checks** (parked 2026-12-05, full detail in `docs/performance-audit-2026-12-05.md`):
-   - **Disk:** ~~`docker rmi nextcloud:28-apache alpine:latest`~~ — **`nextcloud:28-apache` deleted 2026-12-05, 1.81 GB reclaimed** (disk 34% → 30%, 24 → 26 GB free); both sites verified 200. `alpine:latest` (13 MB) deliberately kept. **Still open:** cap journald `SystemMaxUse=500M` (~1.5 GB, currently uncapped at 2.0 GB). Optional: trim old `desisaga` images except current + previous (~828 MB). **Never** `docker system prune --volumes` (would delete the SQLite app DB + Nextcloud files).
-   - **B1 Cloudflare in front** — Namecheap NS → Cloudflare, proxy A record, SSL Full (strict). RTT 164 ms → ~25 ms for Indian users. Biggest single win; no deploy needed.
-   - **B2 Precompress assets** — ✅ **DONE in code (2026-12-09)** (`Dockerfile` `gzip -9 -k` over `public/assets`, ready to ship with next deploy).
-   - **B3 fail2ban + UFW + SSH hardening + kernel reboot** — 10,406 auth attempts/24h, `PasswordAuthentication yes`, 6 pending security kernels + `libc6` awaiting reboot.
-   - **B4 Nextcloud weight** — `core-common.js` 5.75 MB raw / 1.2 MB gzip, 19 blocking requests. Accept, or let Cloudflare (B1) absorb it.
-   - **B5 robots.txt + canonical + Meta `®ion=` trap fix** — ✅ **DONE in code (2026-12-09)** (`ProductsController` 301 redirect + param allowlist, `robots.txt`, canonical/noindex tags, ready to ship).
-   - **B6 Nextcloud + Rails mail on port 587** — Hetzner Cloud blocks outbound **25 and 465** (**587 open**). Rails mailer ready (`protocol: "https"` + credentials SMTP block); pick relay and set credentials on Rails & Nextcloud.
-   - **B7 Ahoy analytics hygiene** — ✅ **DONE in code (2026-12-09)** (`ErrorsController` fixes 404→`/login`, `Ahoy::Store#exclude?`, `ahoy_visits(started_at)` + `ahoy_events(time)` indexes, 90d recurring purge in `config/recurring.yml`, upgraded IST/noise-free Blazer SQL queries in `db/seeds.rb`, ready to ship + re-seed).
-   - Weekly reminder automation `aut_242f65d5d001JAMReruqA2P6ha` ("Pre-deploy gate: journald cap + perf fixes (B1-B6)", Mon 10:00 IST); delete it once done.
-1. **Grooming review** — read `grooming.md:1` (EPIC-6 DS-601→604 first, then DS-102 price slider); confirm priority before coding.
-2. **Live Meeus calc** — fill `PanchangCalculator#solar_longitude` / `tithi_at_sunrise` stubs (Meeus Ch.25/47 + Lahiri) and cross-check against `data/festivals_generated_2026_2030.json` in tests.
-3. **Oracle Always Free ARM hunt**: hunt still live (Round 6+, 600+ denials) — run is systemd `desisaga-hunt`; parallel to Hetzner.
-4. **Stripe** — wire real checkout (replace demo place-order) — still `Won't` until grooming confirms.
-5. **Images** — replace placeholder Pexels with real product photos (consider Active Storage).
-6. **Optional**: customer accounts, price as integer paise if multi-currency arrives.
+## Next Steps — Consolidated Remaining & Parked Items (2026-12-09)
+
+> **Single consolidated tracker** combining all remaining items from earlier sessions (2026-08 through 2026-12-05) and the 2026-12-09 audit/deploy.
+
+### A. Completed Ops & Performance Gates (Archived Reference)
+- [x] **A1 Disk reclaim** — `nextcloud:28-apache` deleted (2026-12-05, freed `1.81 GB`). `alpine:latest` (13 MB) kept deliberately. **Never** run `docker system prune --volumes`.
+- [x] **A2 `journald` cap + Docker log rotation** — `SystemMaxUse=500M` (`2.0 GB → 209 MB`) + `/etc/docker/daemon.json` (`10m × 3`) live 2026-12-09.
+- [x] **A3 Trim old `desisaga` containers** — `retain_containers: 2` live via Kamal deploy `69367ce` (2026-12-09).
+- [x] **Kernel & OS security updates** — 52 packages + kernel **`7.0.0-48-generic`** + `libc6` upgraded & rebooted 2026-12-09; old `7.0.0-30` autoremoved.
+- [x] **B2 Precompressed assets** — `gzip -9 -k` live 2026-12-09 (`tailwind-*.css` `9.7 KB` gzipped).
+- [x] **B5 Crawl trap + SEO** — Meta `®ion=` `301 → /products`, `robots.txt`, canonical/noindex tags live 2026-12-09.
+- [x] **B7 Ahoy analytics hygiene** — `ErrorsController` 404 (stopped `/login` redirect loop), `Ahoy::Store#exclude?`, indexes, 90d retention job, and IST noise-free Blazer SQL live 2026-12-09.
+- [x] **FreshRSS production cleanup** — Verified 0 FreshRSS/`myrss` containers, images, volumes, routes, or files on `2.28.69.167` (2026-12-09).
+
+### B. Actionable Manual DNS Steps (Ready Now — Server Side Complete)
+1. **B1 Cloudflare CDN cutover (User manual in Namecheap + Cloudflare):**
+   - Server prerequisites (`forward_headers: true` in `config/deploy.yml` + Cloudflare `trusted_proxies` in `config/environments/production.rb`) are **already live** in `69367ce`.
+   - Add `desisaga.com` to Cloudflare Free → import A records (`@` / `www` / `meetings` → `2.28.69.167`, **omit `myrss`**) + Namecheap MX/SPF → switch Namecheap Nameservers to Cloudflare → set SSL/TLS mode to **Full (strict)** → orange-cloud `@` and `www` (keep `meetings` grey-cloud initially or test Talk/uploads) → add `CAA` record `0 issue "letsencrypt.org"`.
+2. **Delete dangling `myrss.desisaga.com` A record** (either in Namecheap now or omit when cutting DNS over to Cloudflare).
+3. **Delete obsolete weekly reminder automation** `aut_242f65d5d001JAMReruqA2P6ha` once Cloudflare B1 is switched on.
+
+### C. Parked Host-Side Operations (Explicitly Deferred 2026-12-09)
+4. **Off-site backups (Parked):** Currently 0 off-site backups (only one local pre-deploy snapshot `/var/backups/desisaga-pre-2026-12-09.sqlite3`). Revisit: Hetzner Snapshots + nightly `sqlite3 .backup` & `mariadb-dump` to Cloudflare R2 / Backblaze B2.
+5. **B3 UFW + `fail2ban` + SSH hardening (Parked):** Enable UFW (`22/80/443`, optionally lock 80/443 to Cloudflare IPs after B1), install `fail2ban` `sshd` jail, set `PasswordAuthentication no` (`10,406` brute-force attempts/24h measured 2026-12-09).
+6. **Swap file decision (Parked / Optional):** Currently `0 B` swap; post-deploy host has **`2.7 GiB` available RAM** (`desisaga-web` `249 MiB`). Decide later whether to add a `2 GB` `/swapfile` (`swappiness=10`) as an OOM cushion.
+7. **B6 Outbound SMTP mail relay on port 587 (Parked):** Hetzner blocks outbound 25 & 465 (**587 open**). Rails mailer (`production.rb`) is already wired for `credentials.dig(:smtp, ...)`; configure relay + SPF/DKIM/DMARC for Rails password resets & Nextcloud guest invites.
+8. **CSP enforcement flip:** After monitoring `Content-Security-Policy-Report-Only` in browser DevTools for 1–2 weeks with zero violations, flip `config.content_security_policy_report_only = false`.
+
+### D. Open `meetings.desisaga.com` (Nextcloud 35) Maintenance Items
+9. **`guests` 4.10.1 browser hang** — Upstream Vue watcher infinite loop in `GroupSelect` (`docs/meetings-nextcloud.md`); track upstream patch or upgrade app.
+10. **Nextcloud Talk / DB polish** — `RetryNotificationsJob` cron duplicate-key error, 2 MariaDB setup check warnings, no HPB/TURN/notify_push (2–3 person P2P limit), 2FA not enforced, `Server`/`X-Powered-By` header suppression, frontend weight (B4, absorbed by Cloudflare B1).
+
+### E. Product, Engineering & Backlog Roadmap (from `grooming.md` & `data/backlog.json`)
+11. **Grooming review (`grooming.md`)** — Prioritize **EPIC-6** (`DS-601`→`604`: dual-write `Recording`/`ProductRecordable`, `Bucket` access, immutable `Events`, Solid Queue Mission Control) and **DS-102** (price range slider).
+12. **Live Meeus astronomical calculation** — Implement `PanchangCalculator#solar_longitude` / `tithi_at_sunrise` (Meeus Ch.25/47 + Lahiri) and cross-check against `data/festivals_generated_2026_2030.json` for post-2030 dates.
+13. **Stripe real payments (EPIC-3) & Orders (EPIC-5)** — Currently `Won't` / demo checkout stub (`CheckoutsController`) until Indian merchant onboarding is prioritized.
+14. **Real product photography & ActiveStorage (`docs/plans/images-inventory-2026-09-02.md`)** — Replace remaining Pexels placeholders with real hamper photos; re-enable ActiveStorage (`variant_processor`) when admin uploads are built.
+15. **Customer accounts / OAuth & optional DB-backed Cart** — Anonymous session cart stays until customer accounts or multi-device cart persistence is needed.
+16. **Oracle Always Free ARM hunt (`scripts/oci/*`)** — Parked / `desisaga-hunt` systemd service not currently installed; revisit only if pursuing free ARM secondary host (`us-chicago-1`).
 
 ## Deployment Plan (drafted 2026-08-18, revised for Rails 2026-08-23, Vercel removed 2026-08-31)
 - Vercel plan is obsolete — deleted `.github/workflows/ci-cd.yml`. Use Kamal (bundled with Rails 8) against any Ubuntu VPS, or Fly.io. `ci.yml` remains for Rails CI.

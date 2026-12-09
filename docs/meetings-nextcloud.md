@@ -80,8 +80,12 @@ one and drop the rest explicitly (`docker rmi ghcr.io/dilipm1/desisaga:<old-sha>
 Plain `docker image prune` (dangling only) will not remove these tagged images;
 `docker image prune -a` would remove every unused one, rollback shelf included.
 
-**Watch item:** `journald` has no `SystemMaxUse` cap and is already at 2.0 GB.
-Setting `SystemMaxUse=500M` in `/etc/systemd/journald.conf` bounds it.
+**Watch item (RESOLVED 2026-12-09):** `journald` is now capped at `SystemMaxUse=500M` / `MaxRetentionSec=14day` (`/etc/systemd/journald.conf.d/size.conf`, dropped `2.0 GB → 209 MB`), and `/etc/docker/daemon.json` enforces global container log rotation (`max-size: 10m`, `max-file: 3`).
+
+### Post-Maintenance Capacity Update — measured 2026-12-09 (`69367ce`, kernel `7.0.0-48-generic`)
+- **Disk:** **`8.5 / 38 GB` used (24%, 28 GB free)** (down from `13 GB` on Dec 5).
+- **RAM:** **`1.0 / 3.7 GiB` used (`2.7 GiB` available, 0 swap)** — `desisaga-web` dropped `965 → 249.2 MiB` (`WEB_CONCURRENCY: 1`), `nextcloud-app-1` `105.1 MiB`, `nextcloud-db-1` `139.5 MiB`, `kamal-proxy` `22.2 MiB`.
+- **Remaining Nextcloud items (consolidated into `AGENTS.md`):** upstream `guests` 4.10.1 Vue watcher hang, outbound SMTP port 587 relay (Gate B6, parked), `RetryNotificationsJob` cron duplicate key, 2 MariaDB setup warnings, HPB/TURN/notify_push & 2FA, and frontend weight (Gate B4, covered by Cloudflare B1).
 
 **Page speed:** `meetings.desisaga.com` renders in 58–66 ms server-side, but `/login`
 loads 19 blocking assets and `core-common.js` is 5.75 MB raw / **1.2 MB gzipped**

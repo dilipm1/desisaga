@@ -1,5 +1,10 @@
 # desisaga.com — Project ToDos & Roadmap
 
+> **Status & Consolidation Note (2026-12-09):** The Phase 1–2 Next.js checklists below are **historical** — the project migrated to **Ruby on Rails 8.1** on 2026-08-23, launched live at `https://desisaga.com` on Hetzner CX23 (`2.28.69.167`) on 2026-09-01, and completed the 6-Wave security/performance hardening + deploy (`69367ce`) on 2026-12-09.  
+> **All active remaining ops, DNS, Nextcloud, and product items are consolidated in:**
+> - [`AGENTS.md`](../AGENTS.md) → *Next Steps — Consolidated Remaining & Parked Items*
+> - [`grooming.md`](../grooming.md) + [`okf/product-backlog.md`](../okf/product-backlog.md) + [`data/backlog.json`](../data/backlog.json)
+
 ## Project Vision
 **Desi Saga** — Indian Hindu festival & ritual gift hampers. Pre-curated packages for celebrations and religious ceremonies. Mission: Deliver ritual-ready hampers before every Indian festival, packed with authentic samagri and delivered on time.
 

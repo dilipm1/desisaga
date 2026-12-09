@@ -1,111 +1,124 @@
 ---
 title: Desi Saga — Onboarding
 kind: okf/onboarding
-version: 1.0.0
+version: 2.0.0
 owner: Technical Lead
-last_updated: 2026-08-12
+last_updated: 2026-12-09
 status: active
-tags: [onboarding, developer-guide]
+tags: [onboarding, developer-guide, rails8]
 ---
 
 # Desi Saga — Developer Onboarding
 
-> Goal: get a new developer to a running dev environment in **under a day**.
+> Goal: get a new developer to a running local Rails 8.1 dev environment in **under 15 minutes** (zero Node.js required).
 
 ## 1. Prerequisites
 
-- Node.js 20+ (project verified on 25.9.0)
-- Git
-- A code editor (VS Code / Neovim recommended)
-- (Optional) Vercel account for preview deploys
+- **Ruby `4.0.10`** via [`mise`](https://mise.jdx.dev/) (pinned in `.mise.toml` and `.ruby-version`)
+- **SQLite 3**
+- **Git** & **Docker** (only needed for production Kamal builds)
 
-## 2. Get the code
+## 2. Get the Code & Boot Locally
 
 ```bash
-git clone git@github.com:<org>/desisaga.git
+git clone https://github.com/dilipm1/desisaga.git
 cd desisaga
-npm install
-npm run dev
+
+# Install Ruby 4.0.10 (if using mise)
+mise install
+
+# Copy env template & set ADMIN_PASSWORD (minimum 12 characters)
+cp .env.example .env
+
+# Install gems, prepare SQLite DB, and seed 25 hampers + admin + 8 Blazer queries
+mise exec -- bin/setup
+mise exec -- bin/rails db:seed
+
+# Start development server (Rails + Tailwind v4 watcher)
+mise exec -- bin/dev
 # → http://localhost:3000
 ```
 
-> **Tip:** launch the dev server detached so shell timeouts don't kill it:
-> `setsid nohup npm run dev > /tmp/desisaga-dev.log 2>&1 & disown`
-
-### 2a. Environment variables (`.env`, gitignored)
+### 2a. Environment Variables (`.env`, gitignored, `chmod 600`)
 
 | Variable | Purpose |
 |---|---|
-| `NEXTAUTH_URL` | Auth base URL (`http://localhost:3000` locally) |
-| `NEXTAUTH_SECRET` | Session signing secret |
-| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | Admin login credentials (defaults: `admin@desisaga.com` / `desisaga-admin-2026` — change before production) |
-| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Google OAuth (create at console.cloud.google.com; redirect URI `http://localhost:3000/api/auth/callback/google`) |
-| `BASECAMP_*` | Backlog sync (see `okf/basecamp-guide.md`) |
+| `ADMIN_EMAIL` | Admin login email (default `admin@desisaga.com`) |
+| `ADMIN_PASSWORD` | Admin password (min 12 chars; required on first production seed, random fallback in dev/test if unset) |
+| `KAMAL_REGISTRY_PASSWORD` | GHCR push token (`gh auth token` with `write:packages`) exported when running `kamal deploy` |
+| `BASECAMP_*` | Optional Basecamp 4 backlog sync (`scripts/basecamp-sync.mjs`) |
 
-### 2b. Logins
+### 2b. Logins & Key Routes
 
-- **Customer**: `/login` — "Sign in with Google" (requires Google OAuth env vars)
-- **Admin**: `/admin/login` — email/password → redirects to `/admin/products` (inventory grid + add form)
+- **Storefront:** `/` (festival hero + countdown + 14-base calendar), `/products`, `/cart`, `/checkout`
+- **Admin Login:** `/login` → `/admin/products` (inventory CRUD) & `/admin/blazer` (read-only IST SQLite analytics)
+- **Health Check:** `/up`
 
-## 3. Run the checks
+## 3. Run Checks Before Committing
 
 ```bash
-npm run lint    # ESLint
-npm run build   # Production build
+mise exec -- bin/rails test                                       # 57 runs, 468 assertions
+mise exec -- bin/rubocop                                          # 0 offenses
+mise exec -- bin/brakeman --no-pager --exit-on-warn --exit-on-error  # 0 warnings
+mise exec -- bin/bundler-audit check                              # 0 CVEs
+mise exec -- bin/importmap audit                                  # 0 vulnerable JS deps
 ```
 
-## 4. Directory map
+## 4. Directory Map
 
 ```
 desisaga/
-├── src/
-│   ├── app/          ← Next.js App Router pages (landing, products, cart, checkout, login, admin/)
-│   │   ├── admin/    ← Admin area (login, products grid, add product)
-│   │   └── api/      ← Route handlers (auth/[...nextauth], admin/products)
-│   ├── components/   ← UI components (Navbar, Footer, ProductCard, festival visuals, ui/)
-│   ├── lib/          ← Business logic (cart, products, festivals, format, authOptions, api/)
-│   └── types/        ← TypeScript interfaces (Product, Cart, User)
-├── data/             ← Domain data (products.json — read/write by admin API)
-├── specs/            ← Contract-first API specs (openapi.yaml)
-├── okf/              ← Open Knowledge Format (overview, backlog, ADRs, retrospectives)
-├── docs/             ← ProjectToDos, knowledge graph
-├── skills/           ← Developer standards + AI workflow definitions
-└── .github/          ← PR template + CI/CD
+├── app/
+│   ├── controllers/        ← Storefront, Errors (404), Sessions/Passwords, Admin CRUD
+│   ├── models/             ← Product, User, Session, CartItem, Ahoy, EPIC-6 skeleton
+│   ├── views/              ← ERB templates + shared festival partials
+│   ├── helpers/            ← ApplicationHelper, FestivalImagesHelper, IconsHelper
+│   ├── javascript/         ← Stimulus controllers (Importmap, no Node build)
+│   └── assets/tailwind/    ← Tailwind v4 "Night of the Celebration" theme
+├── config/                 ← Routes, deploy.yml (Kamal), blazer.yml, CSP, Ahoy, recurring.yml
+├── data/                   ← backlog.json + festivals_generated_2026_2030.json
+├── db/                     ← Migrations, schema.rb, idempotent seeds.rb
+├── lib/                    ← panchang_calculator.rb & festivals.rb
+├── public/                 ← Branded favicons, error pages, robots.txt, compressed /images/regions/
+├── test/                   ← Minitest model, controller, helper & E2E integration tests
+├── docs/                   ← Audits, performance/capacity reports, plans, knowledge graph
+├── okf/                    ← Open Knowledge Format (overview, backlog, architecture, ADRs, roadmap)
+├── specs/                  ← Archived pre-Rails OpenAPI draft (historical reference)
+└── AGENTS.md               ← AI & Ops operating guide + consolidated remaining items
 ```
-
-> **Warning:** never create a root-level `app/` directory — it hijacks `src/app/` and every route 404s (learned 2026-08-19).
 
 ## 5. Conventions
 
 | Topic | Rule |
 |---|---|
-| Language | TypeScript strict mode |
-| Styling | Tailwind design tokens (`var(--color-*)`), never raw hex in components |
-| Icons | lucide-react |
-| Cart | React Context + localStorage (no DB) |
-| Data | Domain data in `data/products.json`, consumed via `src/lib/` |
-| Commits | Conventional: `feat:`, `fix:`, `docs:`, `refactor:` |
-| PRs | Use `.github/pull_request_template.md`; reviewer ≠ author |
+| Framework | Ruby on Rails `8.1.4.1` (Ruby `4.0.10`), Hotwire (Turbo + Stimulus), Importmap |
+| Styling | Tailwind CSS v4 tokens (`var(--color-*)`), WCAG AA (`--color-kumkum-light` for dark backgrounds) |
+| Icons | Inline SVG helper (`IconsHelper#icon`), zero icon gems |
+| Cart | Server-side `session[:cart]`, memoized batch-loaded `CartItem` |
+| Timezone | `Asia/Kolkata` across Rails, Panchang engine, and Blazer SQL queries |
+| Security | Strong params, role-only `admin?`, 12+ char passwords, read-only Blazer SQLite, no `.html_safe` on untrusted data |
+| Commits | Conventional: `feat:`, `fix:`, `perf:`, `security:`, `refactor:`, `test:`, `docs:` |
+| PRs | Use `.github/pull_request_template.md`; CI runs RuboCop, Brakeman, Bundler/Importmap Audit, Minitest & seed replant |
 
-## 6. Where to read first
+## 6. Where to Read First
 
-1. `AGENTS.md` — project context, design system, status
-2. `docs/ProjectToDos.md` — operating framework + roadmap
-3. `okf/project-overview.md` — what we're building and why
-4. `docs/knowledge-graph.md` — how components connect
-5. `src/app/page.tsx` — start reading code here
+1. `AGENTS.md` — live status, site map, and **consolidated remaining/parked items**
+2. `SESSION.md` — latest session & deploy history
+3. `okf/technical-architecture.md` & `okf/technical-decisions.md` — Majestic Monolith design & ADRs
+4. `grooming.md` & `okf/product-backlog.md` — prioritized product backlog
+5. `app/controllers/pages_controller.rb` & `config/routes.rb` — entry points into the app
 
-## 7. Design system quick reference
+## 7. Design System Quick Reference
 
 - **Direction**: "Night of the celebration" — dark ritual canvas, firelight accents
-- **Palette**: night `#1A0B0A` · ember `#2E1210` · parchment `#F7EEDC` · flame `#E9B44C` · marigold `#E8731F` · kumkum `#C2322E` · leaf `#8FAE6B` · line `#422A1C`
+- **Palette**: night `#1A0B0A` · ember `#2E1210` · parchment `#F7EEDC` · flame `#E9B44C` · marigold `#E8731F` · kumkum `#C2322E` · kumkum-light `#F27975` · leaf `#8FAE6B` · line `#422A1C`
 - **Type**: Rozha One (display) · Instrument Sans (body) · Space Mono (dates)
-- **Signature**: ToranGarland marigold doorway swag
+- **Signature**: `_toran_garland.html.erb` marigold doorway swag
 - **Copy**: Ritual vocabulary (shagun, ritual-ready, samagri)
 
-## 8. Working agreements (PO)
+## 8. Working Agreements (PO)
 
 - Every story: acceptance criteria before cycle entry.
 - Every PR: reviewer must be non-author (writer/checker separation).
 - Every cycle end: retrospective → action items.
-- Update `docs/knowledge-graph.md` when component dependencies change.
+- Keep all remaining ops/product tasks consolidated in `AGENTS.md` and `data/backlog.json`.
